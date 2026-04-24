@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart';
 import '../config/app_config.dart';
 import '../utils/url_manager.dart';
 import '../utils/response_validator.dart';
-import 'notification_service.dart';
 
 class AuthService {
   // Storage keys

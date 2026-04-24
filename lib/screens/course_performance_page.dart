@@ -42,8 +42,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
   late Map<String, dynamic> _courseData;
 
   // New state for attachments
-  Map<String, List<Map<String, dynamic>>> _lessonAttachments = {};
-  Set<String> _loadingAttachments = {};
+  final Map<String, List<Map<String, dynamic>>> _lessonAttachments = {};
+  final Set<String> _loadingAttachments = {};
 
   @override
   void initState() {
@@ -287,8 +287,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
               final type = item['type']?.toString().toLowerCase();
               if (type == 'quiz' && !provider.isQuizEnabled) return false;
               if (type == 'exam' && !provider.isExamEnabled) return false;
-              if (type == 'assignment' && !provider.isAssignmentEnabled)
+              if (type == 'assignment' && !provider.isAssignmentEnabled) {
                 return false;
+              }
               return true;
             }).toList();
 
@@ -467,8 +468,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
       var url = raw.trim();
       if (url.isEmpty ||
           url.toLowerCase() == 'null' ||
-          url.toLowerCase() == 'none')
+          url.toLowerCase() == 'none') {
         return null;
+      }
 
       // Already absolute HTTP(S)
       if (url.startsWith('http://') || url.startsWith('https://')) {
@@ -1123,7 +1125,7 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
 
         if (downloadUrl != null) {
           final success = await _downloadAndOpenCertificate(
-            downloadUrl!,
+            downloadUrl,
             fileName,
           );
           if (success) {
@@ -1143,9 +1145,7 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
               }
             }
 
-            if (serverFileName == null) {
-              serverFileName = downloadUrl!.split('/').last;
-            }
+            serverFileName ??= downloadUrl!.split('/').last;
 
             if (serverFileName.isNotEmpty && serverFileName.endsWith('.pdf')) {
               if (mounted) {
@@ -1572,8 +1572,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                 );
                 if (type == 'quiz' && !provider.isQuizEnabled) return false;
                 if (type == 'exam' && !provider.isExamEnabled) return false;
-                if (type == 'assignment' && !provider.isAssignmentEnabled)
+                if (type == 'assignment' && !provider.isAssignmentEnabled) {
                   return false;
+                }
                 return true;
               })
               .map((i) => _buildLessonRow(i, primaryColor)),
@@ -1826,7 +1827,6 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
           );
         }
       });
-    } catch (e) {
     } finally {
       setState(() {
         _loadingAttachments.remove(lessonId);
@@ -1878,12 +1878,14 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
     final duration = (item['duration'] ?? raw['duration'])?.toString() ?? '';
 
     // 1. Check explicit video flags in type or lesson_type
-    if (type == 'video' || lessonType == 'video' || lessonType == 'video-link')
+    if (type == 'video' || lessonType == 'video' || lessonType == 'video-link') {
       return true;
+    }
 
     // 2. Check for duration (videos usually have one)
-    if (duration.isNotEmpty && duration != '00:00:00' && duration != '0')
+    if (duration.isNotEmpty && duration != '00:00:00' && duration != '0') {
       return true;
+    }
 
     // 3. Check for any video URL fields
     String? getVal(dynamic val) {
@@ -1966,7 +1968,7 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
     }
 
     // Create a mutable copy to populate missing fields
-    final data = Map<String, dynamic>.from(raw as Map);
+    final data = Map<String, dynamic>.from(raw);
 
     // Ensure required fields exist by mapping from alternative keys
     // Item['id'] from _parseItems is already robust, but we want the one from raw if possible

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../services/api/quiz_api.dart';
-import '../../services/auth_service.dart';
 import 'quiz_list_page.dart';
 
 class OnlineCourseMainPage extends StatefulWidget {

@@ -600,8 +600,9 @@ class _LessonPlanDetailPageState extends State<LessonPlanDetailPage> {
   }
 
   Widget _buildRow(String label, String value) {
-    if (value.isEmpty || value.toLowerCase() == 'null')
+    if (value.isEmpty || value.toLowerCase() == 'null') {
       return const SizedBox.shrink();
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1833,8 +1834,9 @@ class _LessonPlanDetailPageState extends State<LessonPlanDetailPage> {
                                                                   loadingProgress,
                                                                 ) {
                                                                   if (loadingProgress ==
-                                                                      null)
+                                                                      null) {
                                                                     return child;
+                                                                  }
                                                                   return Center(
                                                                     child: CircularProgressIndicator(
                                                                       strokeWidth:

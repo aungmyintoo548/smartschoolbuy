@@ -50,9 +50,7 @@ class _NotificationDebugPageState extends State<NotificationDebugPage> {
       // Get student ID
       final prefs = await SharedPreferences.getInstance();
       String? studentId = prefs.getString('student_id');
-      if (studentId == null) {
-        studentId = prefs.getString('user_id');
-      }
+      studentId ??= prefs.getString('user_id');
 
       setState(() {
         _fcmToken = token;

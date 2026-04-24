@@ -9,7 +9,6 @@ import '../services/api/course_api.dart';
 import '../services/auth_service.dart';
 import 'online_exam_result_page.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:io';
 
 class ExamTakingPage extends StatefulWidget {
   final OnlineExam onlineExam;

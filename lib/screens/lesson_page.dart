@@ -6,7 +6,6 @@ import '../models/lesson_plan.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_config_provider.dart';
 import '../widgets/enterprise_ui_components.dart';
-import '../widgets/translated_text.dart';
 
 class LessonPage extends StatefulWidget {
   const LessonPage({super.key});

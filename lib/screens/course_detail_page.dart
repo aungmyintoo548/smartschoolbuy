@@ -1571,8 +1571,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                                     );
                                   }
                                 } finally {
-                                  if (mounted)
+                                  if (mounted) {
                                     setState(() => isSubmitting = false);
+                                  }
                                 }
                               },
                       style: ElevatedButton.styleFrom(
@@ -1815,8 +1816,9 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   final type = item['type']?.toString().toLowerCase();
                   if (type == 'quiz' && !provider.isQuizEnabled) return false;
                   if (type == 'exam' && !provider.isExamEnabled) return false;
-                  if (type == 'assignment' && !provider.isAssignmentEnabled)
+                  if (type == 'assignment' && !provider.isAssignmentEnabled) {
                     return false;
+                  }
                   return true;
                 }).toList();
 

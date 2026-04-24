@@ -12,7 +12,6 @@ import '../models/student.dart';
 import '../providers/app_config_provider.dart';
 import 'package:provider/provider.dart';
 import '../widgets/translated_text.dart';
-import 'edit_profile_page.dart';
 import '../widgets/enterprise_ui_components.dart';
 
 class ProfilePage extends StatefulWidget {

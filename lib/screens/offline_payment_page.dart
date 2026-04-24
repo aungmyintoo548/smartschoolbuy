@@ -3,14 +3,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import '../services/api/fees_api.dart';
 import '../utils/url_manager.dart';
 import 'fees/fee_logic.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_config_provider.dart';
-import '../models/fee_model.dart';
-import '../widgets/translated_text.dart';
 import 'pdf_viewer_page.dart';
 import 'document_viewer_page.dart';
 

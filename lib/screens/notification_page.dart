@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import '../providers/app_config_provider.dart';
 import '../services/api_service.dart';
-import '../utils/url_manager.dart';
 
 class NotificationPage extends StatefulWidget {
   const NotificationPage({super.key});

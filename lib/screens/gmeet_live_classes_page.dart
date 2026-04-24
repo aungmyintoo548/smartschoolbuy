@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../models/gmeet_class.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
-import '../config/app_config.dart';
 import '../providers/app_config_provider.dart';
 import '../widgets/translated_text.dart';
 import '../widgets/enterprise_ui_components.dart';

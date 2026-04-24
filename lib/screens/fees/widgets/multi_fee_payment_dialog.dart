@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import '../../../providers/app_config_provider.dart';
 import '../../../services/api/fees_api.dart';
 import '../../../services/auth_service.dart';
-import '../../../utils/url_manager.dart';
 import '../../../utils/dynamic_api_headers.dart';
 import 'package:http/http.dart' as http;
 import '../fee_logic.dart';

@@ -7,7 +7,6 @@ import 'screens/url_page.dart';
 import 'screens/login_page.dart';
 import 'widgets/book_icon_widget.dart';
 import 'utils/url_auto_config.dart';
-import 'services/notification_service.dart';
 import 'providers/app_config_provider.dart';
 import 'providers/translation_provider.dart';
 import 'screens/notification_page.dart';

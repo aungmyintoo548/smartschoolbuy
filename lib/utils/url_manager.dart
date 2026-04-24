@@ -1,5 +1,4 @@
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/foundation.dart';
 
 class UrlManager {
   static const String _baseUrlKey = 'base_url';

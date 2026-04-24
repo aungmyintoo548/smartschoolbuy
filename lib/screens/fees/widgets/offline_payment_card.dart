@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import '../../pdf_viewer_page.dart';
 import '../../document_viewer_page.dart';
 import '../../../utils/url_manager.dart';

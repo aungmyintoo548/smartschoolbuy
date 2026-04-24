@@ -680,8 +680,9 @@ class ApiService {
               break;
             }
           }
-          if (secondaryColor != null)
+          if (secondaryColor != null) {
             configData['secondary_color'] = secondaryColor;
+          }
 
           return configData;
         } catch (e) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import 'package:provider/provider.dart';
 import '../widgets/translated_text.dart';
 import '../config/app_config.dart';

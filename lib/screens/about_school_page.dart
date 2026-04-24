@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../services/auth_service.dart';
 import '../config/app_config.dart';
 import '../services/api/enterprise_api_service.dart';
 import '../utils/url_manager.dart';

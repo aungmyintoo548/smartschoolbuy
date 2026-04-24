@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
 import '../../utils/dynamic_api_headers.dart';

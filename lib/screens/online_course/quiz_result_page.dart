@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../models/quiz_model.dart';
-import '../../services/api/quiz_api.dart';
 
 class QuizResultPage extends StatefulWidget {
   final Quiz quiz;

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import '../config/app_config.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../models/daily_assignment.dart';
 import '../utils/url_manager.dart';
-import '../widgets/responsive_body.dart';
 import '../providers/app_config_provider.dart';
 import 'login_page.dart';
 import 'add_edit_daily_assignment_page.dart';

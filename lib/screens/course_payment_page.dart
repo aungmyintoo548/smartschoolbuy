@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import '../services/auth_service.dart';
 import '../utils/url_manager.dart';
 import '../config/app_config.dart';

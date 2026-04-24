@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../services/api/currency_api.dart';
 import '../config/app_config.dart';
-import 'package:flutter/foundation.dart';
 
 class AppConfigProvider extends ChangeNotifier {
   Map<String, dynamic>? _appConfig;
