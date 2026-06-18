@@ -67,11 +67,10 @@ class _DashboardPageState extends State<DashboardPage> {
   Future<void> _initDashboard() async {
     // Load students (local/fast) first to show the profile immediately
     await _loadStudents();
-    
+
     // Load unread notifications in the background (non-blocking)
     _loadUnreadNotifications();
   }
-
 
   Future<void> _loadStudents() async {
     try {
@@ -82,7 +81,7 @@ class _DashboardPageState extends State<DashboardPage> {
       // Get student data from login session (stored in SharedPreferences)
       final prefs = await SharedPreferences.getInstance();
       final loginDataStr = prefs.getString('login_data');
-      
+
       Student? loadedStudent;
 
       if (loginDataStr != null && loginDataStr.isNotEmpty) {
@@ -91,8 +90,7 @@ class _DashboardPageState extends State<DashboardPage> {
           if (loginData['record'] != null) {
             loadedStudent = Student.fromJson(loginData['record']);
           }
-        } catch (e) {
-        }
+        } catch (e) {}
       }
 
       // Fallback to individual keys if full data unavailable or failed
@@ -186,10 +184,12 @@ class _DashboardPageState extends State<DashboardPage> {
 
         if (loadedStudent == null) {
           // If no login data, show error
-          
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: TranslatedText('No student data found. Please login again.'),
+              content: TranslatedText(
+                'No student data found. Please login again.',
+              ),
               backgroundColor: Colors.red,
               duration: Duration(seconds: 5),
             ),
@@ -217,7 +217,7 @@ class _DashboardPageState extends State<DashboardPage> {
       if (profileData['student_result'] != null) {
         final studentData = profileData['student_result'];
         final updatedStudent = Student.fromJson(studentData);
-        
+
         final prefs = await SharedPreferences.getInstance();
         // Update login_data with fresh record
         final loginDataStr = prefs.getString('login_data');
@@ -226,8 +226,7 @@ class _DashboardPageState extends State<DashboardPage> {
             final loginData = jsonDecode(loginDataStr);
             loginData['record'] = studentData;
             await prefs.setString('login_data', jsonEncode(loginData));
-          } catch (e) {
-          }
+          } catch (e) {}
         }
 
         if (mounted) {
@@ -237,8 +236,7 @@ class _DashboardPageState extends State<DashboardPage> {
           });
         }
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<void> _loadUnreadNotifications() async {
@@ -261,13 +259,14 @@ class _DashboardPageState extends State<DashboardPage> {
       int unread = 0;
       for (final item in items) {
         if (item is Map<String, dynamic>) {
-          final raw = (item['is_read'] ??
-                  item['read'] ??
-                  item['is_viewed'] ??
-                  item['view_status'])
-              ?.toString()
-              .trim()
-              .toLowerCase();
+          final raw =
+              (item['is_read'] ??
+                      item['read'] ??
+                      item['is_viewed'] ??
+                      item['view_status'])
+                  ?.toString()
+                  .trim()
+                  .toLowerCase();
 
           // Consider unread when flag is missing or explicitly 0/false
           if (raw == null ||
@@ -285,8 +284,7 @@ class _DashboardPageState extends State<DashboardPage> {
           _unreadNotifications = unread;
         });
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<void> _verifyAndNavigate({
@@ -324,7 +322,9 @@ class _DashboardPageState extends State<DashboardPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: TranslatedText(result['msg'] ?? result['message'] ?? 'Feature not available'),
+              content: TranslatedText(
+                result['msg'] ?? result['message'] ?? 'Feature not available',
+              ),
               backgroundColor: Colors.red,
             ),
           );
@@ -333,11 +333,13 @@ class _DashboardPageState extends State<DashboardPage> {
     } catch (e) {
       // Dismiss loading
       if (mounted) Navigator.pop(context);
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: TranslatedText('Unable to verify feature availability. Please check your connection.'),
+            content: TranslatedText(
+              'Unable to verify feature availability. Please check your connection.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -353,9 +355,7 @@ class _DashboardPageState extends State<DashboardPage> {
     // Open the new Notification Page
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const NotificationPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const NotificationPage()),
     );
   }
 
@@ -387,7 +387,7 @@ class _DashboardPageState extends State<DashboardPage> {
       case 'logout':
         // Clear session using centralized logout that preserves branding
         await AuthService.logout();
-        
+
         if (mounted) {
           Navigator.pushAndRemoveUntil(
             context,
@@ -404,66 +404,78 @@ class _DashboardPageState extends State<DashboardPage> {
       DashboardItem(
         title: 'Homework',
         imagePath: 'assets/images/ic_dashboard_homework.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeworkPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const HomeworkPage()),
+            ),
       ),
       DashboardItem(
         title: 'Daily Assignment',
         imagePath: 'assets/images/assignment.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const DailyAssignmentPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const DailyAssignmentPage(),
+              ),
+            ),
       ),
       DashboardItem(
         title: 'Lesson Plan',
         imagePath: 'assets/images/lesson plan.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LessonPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const LessonPage()),
+            ),
       ),
       DashboardItem(
         title: 'Online Exam',
         imagePath: 'assets/images/online-test.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const OnlineExamPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const OnlineExamPage()),
+            ),
       ),
       DashboardItem(
         title: 'Download Center',
         imagePath: 'assets/images/ic_nav_download.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const DownloadCenterPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const DownloadCenterPage(),
+              ),
+            ),
       ),
       DashboardItem(
         title: 'Online Course',
         imagePath: 'assets/images/online-course.png',
-        onTap: () => _verifyAndNavigate(
-          addonType: 'ssoclc',
-          page: const OnlineCoursePage(),
-        ),
+        onTap:
+            () => _verifyAndNavigate(
+              addonType: 'ssoclc',
+              page: const OnlineCoursePage(),
+            ),
       ),
       DashboardItem(
         title: 'Zoom Live Classes',
         imagePath: 'assets/images/zoom-icon.png',
-        onTap: () => _verifyAndNavigate(
-          addonType: 'sszlc',
-          page: const ZoomLiveClassesPage(),
-        ),
+        onTap:
+            () => _verifyAndNavigate(
+              addonType: 'sszlc',
+              page: const ZoomLiveClassesPage(),
+            ),
       ),
       DashboardItem(
         title: 'Gmeet Live Classes',
         imagePath: 'assets/images/google_meet.png',
-        onTap: () => _verifyAndNavigate(
-          addonType: 'ssglc',
-          page: const GmeetLiveClassesPage(),
-        ),
+        onTap:
+            () => _verifyAndNavigate(
+              addonType: 'ssglc',
+              page: const GmeetLiveClassesPage(),
+            ),
       ),
     ];
   }
@@ -473,164 +485,188 @@ class _DashboardPageState extends State<DashboardPage> {
       DashboardItem(
         title: 'Class Timetable',
         imagePath: 'assets/images/study-time.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const TimetablePage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const TimetablePage()),
+            ),
       ),
       DashboardItem(
         title: 'Syllabus Status',
         imagePath: 'assets/images/syllabus.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const SyllabusStatusPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SyllabusStatusPage(),
+              ),
+            ),
       ),
       DashboardItem(
         title: 'Attendance',
         imagePath: 'assets/images/ic_dashboard_attendance.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const AttendancePage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const AttendancePage()),
+            ),
       ),
       DashboardItem(
         title: 'Student Timeline',
         imagePath: 'assets/images/timeline.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const TimelinePage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const TimelinePage()),
+            ),
       ),
       DashboardItem(
         title: 'Behaviour Records',
         imagePath: 'assets/images/pending-tasks.png',
-        onTap: () => _verifyAndNavigate(
-          addonType: 'ssbr',
-          page: const StudentBehaviourPage(),
-        ),
+        onTap:
+            () => _verifyAndNavigate(
+              addonType: 'ssbr',
+              page: const StudentBehaviourPage(),
+            ),
       ),
       DashboardItem(
         title: 'Teacher Review',
         imagePath: 'assets/images/teacher review.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const TeacherReviewPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const TeacherReviewPage(),
+              ),
+            ),
       ),
       DashboardItem(
         title: 'Examination',
         imagePath: 'assets/images/ic_nav_examination.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const ExaminationPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ExaminationPage()),
+            ),
       ),
       DashboardItem(
         title: 'CBSE Examination',
         imagePath: 'assets/images/online-test.png',
-        onTap: () => _verifyAndNavigate(
-          addonType: 'sscbse',
-          page: const CBSEExamResultPage(),
-        ),
+        onTap:
+            () => _verifyAndNavigate(
+              addonType: 'sscbse',
+              page: const CBSEExamResultPage(),
+            ),
       ),
       DashboardItem(
         title: 'My Documents',
         imagePath: 'assets/images/documentation.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const MyDocumentsPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const MyDocumentsPage()),
+            ),
       ),
     ];
   }
 
   List<DashboardItem> _getCommunicateItems() {
-  List<DashboardItem> items = [
-    DashboardItem(
-      title: 'Notice Board',
-      imagePath: 'assets/images/ic_notice.png',
-      imageSize: 30, // Reduced size for visual consistency
-      icon: Icons.notifications,
-      iconColor: Colors.blue.shade100,
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const NoticeBoardPage()),
+    List<DashboardItem> items = [
+      DashboardItem(
+        title: 'Notice Board',
+        imagePath: 'assets/images/ic_notice.png',
+        imageSize: 30, // Reduced size for visual consistency
+        icon: Icons.notifications,
+        iconColor: Colors.blue.shade100,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const NoticeBoardPage()),
+            ),
       ),
-    ),
-  ];
+    ];
 
-  while (items.length < 4) {
-    items.add(DashboardItem(
-      title: '',
-      icon: Icons.circle,
-      iconColor: Colors.transparent,
-      onTap: null,
-      isPlaceholder: true,
-    ));
+    while (items.length < 4) {
+      items.add(
+        DashboardItem(
+          title: '',
+          icon: Icons.circle,
+          iconColor: Colors.transparent,
+          onTap: null,
+          isPlaceholder: true,
+        ),
+      );
+    }
+
+    return items;
   }
-
-  return items;
-}
-
 
   List<DashboardItem> _getOthersItems() {
     return [
       DashboardItem(
         title: 'Fees',
         imagePath: 'assets/images/fee.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const FeesPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const FeesPage()),
+            ),
       ),
       DashboardItem(
         title: 'Apply Leave',
         imagePath: 'assets/images/leave.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LeaveListPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const LeaveListPage()),
+            ),
       ),
       DashboardItem(
         title: 'Visitor Book',
         imagePath: 'assets/images/ic_visitors.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const VisitorBookPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const VisitorBookPage()),
+            ),
       ),
       DashboardItem(
         title: 'Transport Routes',
         imagePath: 'assets/images/transport.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const TransportRoutesPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const TransportRoutesPage(),
+              ),
+            ),
       ),
       DashboardItem(
         title: 'Hostel Rooms',
         imagePath: 'assets/images/hostel.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const HostelPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const HostelPage()),
+            ),
       ),
       DashboardItem(
         title: 'Calendar To Do List',
         imagePath: 'assets/images/pending-tasks.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const PendingTasksPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const PendingTasksPage()),
+            ),
       ),
       DashboardItem(
         title: 'Library',
         imagePath: 'assets/images/ic_library.png',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const LibraryPage()),
-        ),
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const LibraryPage()),
+            ),
       ),
     ];
   }
@@ -640,7 +676,9 @@ class _DashboardPageState extends State<DashboardPage> {
     return Consumer<AppConfigProvider>(
       builder: (context, appConfigProvider, child) {
         if (isLoading) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
 
         if (selectedStudent == null) {
@@ -668,66 +706,71 @@ class _DashboardPageState extends State<DashboardPage> {
 
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: const Color(0xFFF5F8F5), // Light minty/grey background from image
-      drawer: AppNavigationDrawer(
-        student: selectedStudent!,
-        onHomeTap: () => _onDrawerItemTap('home'),
-        onProfileTap: () => _onDrawerItemTap('profile'),
-        onSettingsTap: () => _onDrawerItemTap('settings'),
-        onAboutTap: () => _onDrawerItemTap('about'),
-        onLogoutTap: () => _onDrawerItemTap('logout'),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // App Header
-            Container(
-              color: Colors.white,
-              child: AppHeader(
-                onMenuTap: _onMenuTap,
-                onNotificationTap: _onNotificationTap,
-                unreadCount: _unreadNotifications,
-              ),
-            ),
-
-            // Main Content
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  children: [
-                    // Student Profile Section
-                    StudentProfile(student: selectedStudent!),
-
-                    // E-Learning Section
-                    DashboardCard(
-                      title: 'E-Learning',
-                      items: _getElearningItems(),
-                    ),
-
-                    // Academics Section
-                    DashboardCard(
-                      title: 'Academics',
-                      items: _getAcademicsItems(),
-                    ),
-
-                    // Communicate Section
-                    DashboardCard(
-                      title: 'Communicate',
-                      items: _getCommunicateItems(),
-                    ),
-
-                    // Others Section
-                    DashboardCard(title: 'Others', items: _getOthersItems()),
-                  ],
+          backgroundColor: const Color(
+            0xFFF5F8F5,
+          ), // Light minty/grey background from image
+          drawer: AppNavigationDrawer(
+            student: selectedStudent!,
+            onHomeTap: () => _onDrawerItemTap('home'),
+            onProfileTap: () => _onDrawerItemTap('profile'),
+            onSettingsTap: () => _onDrawerItemTap('settings'),
+            onAboutTap: () => _onDrawerItemTap('about'),
+            onLogoutTap: () => _onDrawerItemTap('logout'),
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // App Header
+                Container(
+                  color: Colors.white,
+                  child: AppHeader(
+                    onMenuTap: _onMenuTap,
+                    onNotificationTap: _onNotificationTap,
+                    unreadCount: _unreadNotifications,
+                  ),
                 ),
-              ),
+
+                // Main Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: Column(
+                      children: [
+                        // Student Profile Section
+                        StudentProfile(student: selectedStudent!),
+
+                        // E-Learning Section
+                        DashboardCard(
+                          title: 'E-Learning',
+                          items: _getElearningItems(),
+                        ),
+
+                        // Academics Section
+                        DashboardCard(
+                          title: 'Academics',
+                          items: _getAcademicsItems(),
+                        ),
+
+                        // Communicate Section
+                        DashboardCard(
+                          title: 'Communicate',
+                          items: _getCommunicateItems(),
+                        ),
+
+                        // Others Section
+                        DashboardCard(
+                          title: 'Others',
+                          items: _getOthersItems(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
       },
     );
   }

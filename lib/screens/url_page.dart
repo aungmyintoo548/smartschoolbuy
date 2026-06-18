@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import '../config/app_config.dart';
 import '../utils/session_manager.dart';
+import '../utils/url_auto_config.dart';
 import '../services/api_service.dart';
 import 'login_page.dart';
 
@@ -13,42 +16,82 @@ class UrlPage extends StatefulWidget {
 }
 
 class _UrlPageState extends State<UrlPage> {
-  final TextEditingController urlController = TextEditingController(
-    text: "https://demosms.cbs.com.mm",
-  );
+  final TextEditingController urlController = TextEditingController();
   bool isLoading = false;
   bool isValidUrl = false;
+  bool isMappingLoading = true;
+  bool isMappingLoadFailed = false;
   String validationMessage = '';
+  Map<String, String> _domainMappings = {};
 
   @override
   void initState() {
     super.initState();
-    // Load any existing URL if available
+    _initializeDomainMappings();
     _loadExistingUrl();
   }
 
   Future<void> _loadExistingUrl() async {
     try {
-      // Check if session is active and load existing URL
       final isSessionActive = await SessionManager.isSessionActive();
+      if (!isSessionActive) {
+        return;
+      }
 
-      if (isSessionActive) {
-        final existingUrl = await SessionManager.getSchoolUrl();
-        if (existingUrl.isNotEmpty) {
-          urlController.text = existingUrl;
-          _validateUrlInput(existingUrl);
-
-          // Show session info
-          final sessionInfo = await SessionManager.getSessionInfo();
-        }
-      } else {}
-    } catch (e) {}
+      final existingUrl = await SessionManager.getSchoolUrl();
+      if (existingUrl.isNotEmpty && RegExp(r'^\d+$').hasMatch(existingUrl)) {
+        urlController.text = existingUrl;
+        await _validateUrlInput(existingUrl);
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('UrlPage._loadExistingUrl error: $e');
+      }
+    }
   }
 
-  void _validateUrlInput(String input) {
-    String enteredUrl = input.trim();
+  Future<void> _initializeDomainMappings() async {
+    setState(() {
+      isMappingLoading = true;
+      isMappingLoadFailed = false;
+    });
 
-    if (enteredUrl.isEmpty) {
+    try {
+      final localMappings = await UrlAutoConfig.getDomainMappings();
+      if (localMappings.isNotEmpty) {
+        setState(() {
+          _domainMappings = localMappings;
+          isMappingLoading = false;
+          isMappingLoadFailed = false;
+        });
+        return;
+      }
+
+      final loaded = await UrlAutoConfig.loadDomainMappings();
+      final savedMappings = await UrlAutoConfig.getDomainMappings();
+      setState(() {
+        _domainMappings = savedMappings;
+        isMappingLoading = false;
+        isMappingLoadFailed = !loaded && savedMappings.isEmpty;
+      });
+    } catch (e) {
+      setState(() {
+        _domainMappings = {};
+        isMappingLoading = false;
+        isMappingLoadFailed = true;
+      });
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('UrlPage._initializeDomainMappings error: $e');
+      }
+    }
+  }
+
+  Future<void> _validateUrlInput(String input) async {
+    final enteredValue = input.trim();
+
+    if (enteredValue.isEmpty) {
       setState(() {
         isValidUrl = false;
         validationMessage = '';
@@ -56,26 +99,44 @@ class _UrlPageState extends State<UrlPage> {
       return;
     }
 
-    // Check if URL starts with proper protocol
-    if (!enteredUrl.startsWith("http://") &&
-        !enteredUrl.startsWith("https://")) {
+    if (!RegExp(r'^\d+$').hasMatch(enteredValue)) {
       setState(() {
         isValidUrl = false;
-        validationMessage = 'URL must start with http:// or https://';
+        validationMessage = 'Please enter digits only for the school key.';
       });
       return;
     }
 
-    // Validate URL format
-    bool isValid = _isValidUrl(enteredUrl);
-    setState(() {
-      isValidUrl = isValid;
-      if (isValid) {
-        validationMessage = '✓ Valid URL format';
-      } else {
+    if (isMappingLoading) {
+      setState(() {
+        isValidUrl = false;
+        validationMessage = 'Loading school key data...';
+      });
+      return;
+    }
+
+    if (_domainMappings.containsKey(enteredValue)) {
+      setState(() {
+        isValidUrl = true;
         validationMessage =
-            'Please enter a valid URL format (e.g., https://your-school.com)';
-      }
+            'Valid school key. The domain will be resolved automatically.';
+      });
+      return;
+    }
+
+    if (isMappingLoadFailed) {
+      setState(() {
+        isValidUrl = false;
+        validationMessage =
+            'Unable to load school key data. Please check your connection.';
+      });
+      return;
+    }
+
+    setState(() {
+      isValidUrl = false;
+      validationMessage =
+          'School key not found. Please enter a valid numeric school key.';
     });
   }
 
@@ -83,23 +144,44 @@ class _UrlPageState extends State<UrlPage> {
     String enteredUrl = urlController.text.trim();
 
     if (enteredUrl.isEmpty) {
-      showError("Please enter your school URL");
+      showError("Please enter your school key.");
       return;
     }
 
-    // Check if URL starts with proper protocol
-    if (!enteredUrl.startsWith("http://") &&
-        !enteredUrl.startsWith("https://")) {
+    if (!RegExp(r'^\d+$').hasMatch(enteredUrl)) {
+      showError("Please enter digits only for the school key.");
+      return;
+    }
+
+    if (isMappingLoading) {
+      await _initializeDomainMappings();
+    }
+
+    if (_domainMappings.isEmpty) {
       showError(
-        "URL must start with http:// or https://. Example: https://your-school.com",
+        "Unable to load school key data. Please check your connection and try again.",
       );
       return;
     }
 
-    // Validate URL format
+    final resolvedDomain =
+        _domainMappings[enteredUrl] ??
+        await UrlAutoConfig.getDomainForKey(enteredUrl);
+    if (resolvedDomain == null || resolvedDomain.isEmpty) {
+      showError(
+        "School key not found. Please enter a valid numeric school key.",
+      );
+      return;
+    }
+
+    enteredUrl =
+        resolvedDomain.startsWith('http')
+            ? resolvedDomain
+            : 'https://$resolvedDomain';
+
     if (!_isValidUrl(enteredUrl)) {
       showError(
-        "Please enter a valid URL format. Example: https://your-school.com",
+        "The resolved school key did not return a valid URL. Please contact support.",
       );
       return;
     }
@@ -109,19 +191,13 @@ class _UrlPageState extends State<UrlPage> {
     });
 
     try {
-      // Test URL connectivity first (more lenient)
-
-      bool isUrlValid = await _testUrlConnectivity(enteredUrl);
-
-      if (!isUrlValid) {
-        // Don't block the process - let the user proceed and test during login
+      // Optionally verify connectivity before proceeding.
+      final isUrlReachable = await _testUrlConnectivity(enteredUrl);
+      if (!isUrlReachable) {
         showError(
-          "Warning: Could not verify URL connectivity. You can still proceed, but please ensure the URL is correct.",
+          "Warning: Cannot verify connectivity to the school domain. You can still proceed, but please check the domain.",
         );
-        // Continue anyway - don't return here
-      } else {}
-
-      // CRITICAL: Verify school registration before saving URL
+      }
 
       final verificationResult = await ApiService.verifySchoolRegistration(
         enteredUrl,
@@ -130,70 +206,44 @@ class _UrlPageState extends State<UrlPage> {
       final isNetworkError = verificationResult['isNetworkError'] == true;
 
       if (!isVerified) {
-        // Use message from API response, with fallback for network errors
         final verificationMessage =
             verificationResult['message'] ??
             (isNetworkError
                 ? 'Unable to verify school at the moment. Please try again later.'
-                : 'You are not a registered member. Please register your school to continue.');
+                : 'The entered school key is not registered. Please verify it and try again.');
 
         showError(verificationMessage);
-        setState(() {
-          isLoading = false;
-        });
-        return; // Don't proceed if verification fails
+        return;
       }
 
-      // Remove trailing slash from URL before saving (if present)
       String urlToSave = enteredUrl;
       if (urlToSave.endsWith('/')) {
         urlToSave = urlToSave.substring(0, urlToSave.length - 1);
       }
 
-      // Save URL to AppConfig first (without trailing slash)
       final urlSaved = await AppConfig.setBaseUrl(urlToSave);
       if (!urlSaved) {
         showError("Failed to save URL. Please try again.");
         return;
       }
 
-      // Initialize session with school URL (without trailing slash)
-      final sessionInitialized = await SessionManager.initializeSession(
-        urlToSave,
-      );
+      await SessionManager.initializeSession(urlToSave);
 
-      if (!sessionInitialized) {
-        // Continue anyway as URL is saved
-      } else {}
-
-      // Fetch app configuration from API
       try {
         final appConfig = await ApiService.getAppConfiguration();
-
-        // Save app configuration using common config
         await AppConfig.saveAppConfiguration(appConfig);
-
-        // Verify logo was saved
-        final savedLogo = await AppConfig.getAppLogo();
-
+        await AppConfig.getAppLogo();
         showSuccess("URL configured successfully! App settings loaded.");
-
-        // Navigate to login page after successful URL configuration
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginPageUI()),
-        );
       } catch (configError) {
         showSuccess(
           "URL configured successfully! You can now proceed to login.",
         );
-
-        // Navigate to login page even if app config failed
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginPageUI()),
-        );
       }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginPageUI()),
+      );
     } catch (e) {
       showError("Connection error. Please check the URL and try again.");
     } finally {
@@ -388,6 +438,16 @@ class _UrlPageState extends State<UrlPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _buildUrlField(),
+                            const SizedBox(height: 8),
+                            if (validationMessage.isNotEmpty)
+                              Text(
+                                validationMessage,
+                                style: TextStyle(
+                                  color: isValidUrl ? Colors.green : Colors.red,
+                                  fontSize: 13,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
                             const SizedBox(height: 16),
                             _buildConnectButton(),
                             const SizedBox(height: 12),
@@ -447,8 +507,8 @@ class _UrlPageState extends State<UrlPage> {
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
-        prefixIcon: const Icon(Icons.language, color: Colors.black87),
-        hintText: 'https://your-school.com',
+        prefixIcon: const Icon(Icons.pin, color: Colors.black87),
+        hintText: 'Enter numeric school key',
         hintStyle: TextStyle(color: Colors.grey[500], fontSize: 15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -459,7 +519,8 @@ class _UrlPageState extends State<UrlPage> {
           vertical: 16,
         ),
       ),
-      keyboardType: TextInputType.url,
+      keyboardType: TextInputType.number,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       textInputAction: TextInputAction.done,
       onChanged: _validateUrlInput,
       style: const TextStyle(fontSize: 15, color: Colors.black87),
@@ -471,19 +532,14 @@ class _UrlPageState extends State<UrlPage> {
     return Container(
       height: 50,
       decoration: BoxDecoration(
-        color:
-        // isEnabled
-        //     ?
-        const Color(0xFF4CAF50), // Green button when enabled
-        // : Colors.grey[300], // Grey when disabled
+        color: isEnabled ? const Color(0xFF4CAF50) : Colors.grey[400],
         borderRadius: BorderRadius.circular(12),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: //isEnabled ?
-              handleSubmit, //: null
+          onTap: isEnabled ? handleSubmit : null,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
