@@ -45,71 +45,96 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
       }
 
       if (isWeb) {
-        
         // No sample data - show empty state
       } else {
         // Test course API connectivity first
         await ApiService.testCourseApiConnectivity();
         // Try to call the real API first
         try {
-          
           final response = await ApiService.getCourseList(studentId);
-          
-        
-        if (response['course_list'] != null && response['course_list'].isNotEmpty) {
-          final courses = List<Map<String, dynamic>>.from(response['course_list']);
-          
-          // Transform API data to match our UI format
-          final transformedCourses = courses.map((course) {
-            return {
-              'id': course['id']?.toString() ?? '',
-              'title': course['title'] ?? 'Untitled Course',
-              'subject': course['class'] ?? 'General',
-              'description': _cleanHtmlDescription(course['description'] ?? ''),
-              'duration': course['total_hour_count'] ?? '0:00:00',
-              'instructor': '${course['name'] ?? ''} ${course['surname'] ?? ''}'.trim(),
-              'thumbnail': course['course_thumbnail'] ?? '',
-              'video_url': course['course_url'] ?? '',
-              'progress': (double.tryParse(course['course_progress']?.toString() ?? '0') ?? 0.0),
-              'total_lessons': int.tryParse(course['total_lesson']?.toString() ?? '0') ?? 0,
-              'completed_lessons': ((double.tryParse(course['course_progress']?.toString() ?? '0') ?? 0.0) * (int.tryParse(course['total_lesson']?.toString() ?? '0') ?? 0) / 100).round(),
-              'rating': (double.tryParse(course['courserating']?.toString() ?? '0') ?? 0.0),
-              'students_enrolled': int.tryParse(course['view_count']?.toString() ?? '0') ?? 0,
-              'price': course['price'] ?? '0.00',
-              'discount': course['discount'] ?? '0.00',
-              'free_course': course['free_course'] ?? '0',
-            };
-          }).toList();
 
-          // Extract unique subjects
-          final uniqueSubjects = transformedCourses
-              .map((course) => course['subject'] as String)
-              .toSet()
-              .toList();
-          subjects = ['All', ...uniqueSubjects];
+          if (response['course_list'] != null &&
+              response['course_list'].isNotEmpty) {
+            final courses = List<Map<String, dynamic>>.from(
+              response['course_list'],
+            );
 
-          setState(() {
-            courseList = transformedCourses;
-            isLoading = false;
-          });
-          return; // Success, exit early
-        }
-        } catch (apiError) {
-          
-          
-          
-        }
+            // Transform API data to match our UI format
+            final transformedCourses =
+                courses.map((course) {
+                  return {
+                    'id': course['id']?.toString() ?? '',
+                    'title': course['title'] ?? 'Untitled Course',
+                    'subject': course['class'] ?? 'General',
+                    'description': _cleanHtmlDescription(
+                      course['description'] ?? '',
+                    ),
+                    'duration': course['total_hour_count'] ?? '0:00:00',
+                    'instructor':
+                        '${course['name'] ?? ''} ${course['surname'] ?? ''}'
+                            .trim(),
+                    'thumbnail': course['course_thumbnail'] ?? '',
+                    'video_url': course['course_url'] ?? '',
+                    'progress':
+                        (double.tryParse(
+                              course['course_progress']?.toString() ?? '0',
+                            ) ??
+                            0.0),
+                    'total_lessons':
+                        int.tryParse(
+                          course['total_lesson']?.toString() ?? '0',
+                        ) ??
+                        0,
+                    'completed_lessons':
+                        ((double.tryParse(
+                                      course['course_progress']?.toString() ??
+                                          '0',
+                                    ) ??
+                                    0.0) *
+                                (int.tryParse(
+                                      course['total_lesson']?.toString() ?? '0',
+                                    ) ??
+                                    0) /
+                                100)
+                            .round(),
+                    'rating':
+                        (double.tryParse(
+                              course['courserating']?.toString() ?? '0',
+                            ) ??
+                            0.0),
+                    'students_enrolled':
+                        int.tryParse(course['view_count']?.toString() ?? '0') ??
+                        0,
+                    'price': course['price'] ?? '0.00',
+                    'discount': course['discount'] ?? '0.00',
+                    'free_course': course['free_course'] ?? '0',
+                  };
+                }).toList();
+
+            // Extract unique subjects
+            final uniqueSubjects =
+                transformedCourses
+                    .map((course) => course['subject'] as String)
+                    .toSet()
+                    .toList();
+            subjects = ['All', ...uniqueSubjects];
+
+            setState(() {
+              courseList = transformedCourses;
+              isLoading = false;
+            });
+            return; // Success, exit early
+          }
+        } catch (apiError) {}
       }
-      
+
       // No fallback data - use only real API data
       setState(() {
         courseList = [];
         subjects = ['All'];
         isLoading = false;
       });
-
     } catch (e) {
-      
       if (!mounted) return;
 
       setState(() {
@@ -118,7 +143,6 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
       });
     }
   }
-
 
   String _cleanHtmlDescription(String htmlDescription) {
     // Remove HTML tags and clean up the description
@@ -134,9 +158,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
   void _navigateToCourseDetail(Map<String, dynamic> course) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => CourseDetailPage(course: course),
-      ),
+      MaterialPageRoute(builder: (context) => CourseDetailPage(course: course)),
     );
   }
 
@@ -163,10 +185,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
       appBar: AppBar(
         title: const Text(
           'Online Course',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Colors.grey[800],
         foregroundColor: Colors.white,
@@ -225,29 +244,35 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
 
                   // Course content area
                   Expanded(
-                    child: isLoading
-                        ? const Center(child: CircularProgressIndicator())
-                        : errorMessage != null
+                    child:
+                        isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : errorMessage != null
                             ? Center(
-                                child: Text(
-                                  errorMessage!,
-                                  style: const TextStyle(color: Colors.red),
-                                ),
-                              )
+                              child: Text(
+                                errorMessage!,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                            )
                             : filteredCourses.isEmpty
-                                ? const Center(
-                                    child: Text(
-                                      'No courses available',
-                                      style: TextStyle(fontSize: 16, color: Colors.grey),
-                                    ),
-                                  )
-                                : ListView.builder(
-                                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                                    itemCount: filteredCourses.length,
-                                    itemBuilder: (context, index) {
-                                      return _buildCourseCard(filteredCourses[index]);
-                                    },
-                                  ),
+                            ? const Center(
+                              child: Text(
+                                'No courses available',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            )
+                            : ListView.builder(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              itemCount: filteredCourses.length,
+                              itemBuilder: (context, index) {
+                                return _buildCourseCard(filteredCourses[index]);
+                              },
+                            ),
                   ),
                 ],
               ),
@@ -428,10 +453,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                       ),
                       Text(
                         'Last Updated: ${course['last_updated'] ?? 'N/A'}',
-                        style: TextStyle(
-                          color: Colors.grey[300],
-                          fontSize: 12,
-                        ),
+                        style: TextStyle(color: Colors.grey[300], fontSize: 12),
                       ),
                     ],
                   ),
@@ -465,15 +487,30 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildCourseComponent(Icons.list, course['subject'] ?? 'N/A'),
-                          _buildCourseComponent(Icons.play_arrow, course['lesson_count'] ?? 'N/A'),
-                          _buildCourseComponent(Icons.quiz, course['quiz_count'] ?? 'N/A'),
-                          _buildCourseComponent(Icons.wifi, course['exam_count'] ?? 'N/A'),
-                          _buildCourseComponent(Icons.assignment, course['assignment_count'] ?? 'N/A'),
+                          _buildCourseComponent(
+                            Icons.list,
+                            course['subject'] ?? 'N/A',
+                          ),
+                          _buildCourseComponent(
+                            Icons.play_arrow,
+                            course['lesson_count'] ?? 'N/A',
+                          ),
+                          _buildCourseComponent(
+                            Icons.quiz,
+                            course['quiz_count'] ?? 'N/A',
+                          ),
+                          _buildCourseComponent(
+                            Icons.wifi,
+                            course['exam_count'] ?? 'N/A',
+                          ),
+                          _buildCourseComponent(
+                            Icons.assignment,
+                            course['assignment_count'] ?? 'N/A',
+                          ),
                         ],
                       ),
                     ),
-                    
+
                     // Right side - duration and pricing
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -481,7 +518,11 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                         // Duration
                         Row(
                           children: [
-                            Icon(Icons.access_time, size: 16, color: Colors.grey[600]),
+                            Icon(
+                              Icons.access_time,
+                              size: 16,
+                              color: Colors.grey[600],
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               '${course['duration'] ?? 'N/A'} Hrs',
@@ -494,7 +535,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        
+
                         // Pricing
                         Row(
                           children: [
@@ -506,7 +547,8 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                                 color: Colors.black87,
                               ),
                             ),
-                            if (course['discount'] != null && course['discount'] != '0.00')
+                            if (course['discount'] != null &&
+                                course['discount'] != '0.00')
                               Padding(
                                 padding: const EdgeInsets.only(left: 8),
                                 child: Text(
@@ -521,7 +563,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        
+
                         // Rating
                         Row(
                           children: [
@@ -529,7 +571,10 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                               return Icon(
                                 Icons.star,
                                 size: 14,
-                                color: index < 4 ? Colors.amber[600] : Colors.grey[400],
+                                color:
+                                    index < 4
+                                        ? Colors.amber[600]
+                                        : Colors.grey[400],
                               );
                             }),
                             const SizedBox(width: 4),
@@ -543,7 +588,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        
+
                         // Progress bar
                         Container(
                           width: 80,
@@ -593,7 +638,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
                           ),
                         ),
                         child: const Text(
-                          'Course Details',
+                          'Details',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -690,11 +735,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
   }
 
   Widget _buildVisualElement(IconData icon, Color color) {
-    return Icon(
-      icon,
-      size: 16,
-      color: color,
-    );
+    return Icon(icon, size: 16, color: color);
   }
 
   Widget _buildCourseComponent(IconData icon, String text) {
@@ -704,13 +745,7 @@ class _VideoTutorialsPageState extends State<VideoTutorialsPage> {
         children: [
           Icon(icon, size: 16, color: Colors.grey[600]),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey[700],
-            ),
-          ),
+          Text(text, style: TextStyle(fontSize: 14, color: Colors.grey[700])),
         ],
       ),
     );

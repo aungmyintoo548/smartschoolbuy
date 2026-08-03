@@ -317,7 +317,8 @@ class _UrlPageState extends State<UrlPage> {
           final uri = Uri.parse(endpoint);
 
           // Try GET request first (simpler)
-          var response = await AppHttpClient.instance.get(
+          var response = await AppHttpClient.instance
+              .get(
                 uri,
                 headers: {
                   'Content-Type': 'application/json',
@@ -334,7 +335,8 @@ class _UrlPageState extends State<UrlPage> {
 
           // If GET returns 405 (Method Not Allowed), try POST
           if (response.statusCode == 405) {
-            response = await AppHttpClient.instance.post(
+            response = await AppHttpClient.instance
+                .post(
                   uri,
                   headers: {
                     'Content-Type': 'application/json',
@@ -357,7 +359,9 @@ class _UrlPageState extends State<UrlPage> {
       // If all endpoints fail, try a simple ping to the base URL
       try {
         final uri = Uri.parse(url);
-        final response = await AppHttpClient.instance.get(uri).timeout(Duration(seconds: 5));
+        final response = await AppHttpClient.instance
+            .get(uri)
+            .timeout(Duration(seconds: 5));
 
         if (response.statusCode >= 200 && response.statusCode < 600) {
           return true;
@@ -479,7 +483,7 @@ class _UrlPageState extends State<UrlPage> {
       width: 80,
       height: 80,
       child: Image.asset(
-        'assets/images/school_logo.png',
+        'assets/images/ic_cbs.png',
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {
           // Fallback to icon if image not found
@@ -506,7 +510,7 @@ class _UrlPageState extends State<UrlPage> {
         filled: true,
         fillColor: Colors.white,
         prefixIcon: const Icon(Icons.pin, color: Colors.black87),
-        hintText: 'Enter numeric school key',
+        hintText: 'Enter university/school key',
         hintStyle: TextStyle(color: Colors.grey[500], fontSize: 15),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -554,7 +558,7 @@ class _UrlPageState extends State<UrlPage> {
                 const Icon(Icons.arrow_forward, size: 20, color: Colors.white),
               const SizedBox(width: 8),
               Text(
-                isLoading ? "Connecting..." : "Connect to School",
+                isLoading ? "Connecting..." : "Connect",
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,

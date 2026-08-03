@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+4
+version: 1.1.0+5
 
 environment:
   sdk: ^3.7.2
@@ -95,6 +95,13 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+
+  # Runner.xcodeproj has never been migrated to Swift Package Manager, so the
+  # generated plugin package is not linked into the target. With SPM on, pod
+  # install skips every plugin shipping a Package.swift and those modules go
+  # missing from GeneratedPluginRegistrant.m. Keep all plugins on CocoaPods.
+  config:
+    enable-swift-package-manager: false
 
   assets:
     # Only include assets that are actually used in the code

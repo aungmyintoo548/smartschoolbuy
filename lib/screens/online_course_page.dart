@@ -771,7 +771,7 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const TranslatedText(
-                      'Course Details',
+                      'Details',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,

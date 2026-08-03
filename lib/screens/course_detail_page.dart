@@ -708,7 +708,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text(
-          'Course Details',
+          'Details',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
@@ -737,7 +737,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    /* Disable by BE Request
                     _buildHeaderSection(),
+
+                    */
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Column(
@@ -756,7 +759,11 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                           const SizedBox(height: 24),
                           _buildCertificateSection(),
                           const SizedBox(height: 24),
+
+                          /* Disable by BE Request
                           _buildReviewsSection(),
+
+                          */
                         ],
                       ),
                     ),
@@ -1100,6 +1107,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   // Watch on YouTube button
                   if (videoUrl != null)
                     ElevatedButton.icon(
@@ -1272,6 +1280,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   ],
                 ),
               ),
+
+              /* Disable by BE Request
               // Rate This button - ONLY if purchased
               if (isPurchased)
                 TextButton(
@@ -1288,6 +1298,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
+
+                */
             ],
           ),
 
@@ -1317,6 +1329,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
             _buildInfoRow(Icons.assignment, 'Assignment $assignmentCount'),
           if (showDuration) _buildInfoRow(Icons.access_time, '$duration Hrs'),
 
+          /* Disable by BE Request
           // Rating stars
           const SizedBox(height: 8),
           Row(
@@ -1337,7 +1350,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
               ),
             ],
           ),
-
+          */
           // Start Lesson button (only for purchased courses)
           if (isPurchased) ...[
             const SizedBox(height: 16),
@@ -1987,6 +2000,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                     _buildDetailRow('Assignment Date:', assignmentDate),
                   if (submissionDate != null)
                     _buildDetailRow('Submission Date:', submissionDate),
+
                   if (maxMarks != null) _buildDetailRow('Max Marks:', maxMarks),
                 ],
               ),

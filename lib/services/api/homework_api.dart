@@ -22,7 +22,6 @@ class HomeworkApi {
 
       // If no base URL is configured, return error
       if (baseUrl.isEmpty) {
-        
         return {
           'status': 0,
           'message': 'Please configure the base URL in settings',
@@ -45,12 +44,12 @@ class HomeworkApi {
         'student_id': studentId,
         'homework_status': homeworkStatus ?? 'pending',
       };
-      
+
       // Add subject filter if provided
       if (subjectGroupSubjectId != null && subjectGroupSubjectId.isNotEmpty) {
         bodyMap['subject_group_subject_id'] = subjectGroupSubjectId;
       }
-      
+
       final body = jsonEncode(bodyMap);
 
       // Try multiple endpoints to find the working one in parallel
@@ -67,9 +66,12 @@ class HomeworkApi {
         trials.add(() async {
           try {
             final url = Uri.parse(endpoint);
-            final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
+            final response = await AppHttpClient.instance
+                .post(url, headers: headers, body: body)
+                .timeout(const Duration(seconds: 10));
 
-            if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
+            if (response.statusCode == 200 &&
+                !ResponseValidator.isHtmlResponse(response.body)) {
               final Map<String, dynamic> data = jsonDecode(response.body);
               return data;
             }
@@ -93,7 +95,6 @@ class HomeworkApi {
         'homeworklist': [],
       };
     } catch (e) {
-      
       return {
         'status': 0,
         'message': 'Error loading homework: $e',
@@ -103,9 +104,7 @@ class HomeworkApi {
   }
 
   /// Get detailed homework by ID
-  static Future<Map<String, dynamic>> getHomeworkById(
-    String homeworkId,
-  ) async {
+  static Future<Map<String, dynamic>> getHomeworkById(String homeworkId) async {
     try {
       final baseUrl = await UrlManager.getBaseUrl();
       if (baseUrl.isEmpty) {
@@ -136,7 +135,11 @@ class HomeworkApi {
       for (String endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(
+            url,
+            headers: headers,
+            body: body,
+          );
 
           if (response.statusCode == 200 &&
               !ResponseValidator.isHtmlResponse(response.body)) {
@@ -145,16 +148,9 @@ class HomeworkApi {
         } catch (_) {}
       }
 
-      return {
-        'status': 0,
-        'message': 'Failed to load homework details',
-      };
+      return {'status': 0, 'message': 'Failed to load homework details'};
     } catch (e) {
-      
-      return {
-        'status': 0,
-        'message': 'Error: $e',
-      };
+      return {'status': 0, 'message': 'Error: $e'};
     }
   }
 
@@ -165,7 +161,6 @@ class HomeworkApi {
 
       // If no base URL is configured, return error
       if (baseUrl.isEmpty) {
-        
         return {
           'status': 0,
           'message': 'Please configure the base URL in settings',
@@ -198,7 +193,6 @@ class HomeworkApi {
         jsonEncode({'id': studentId}),
       ];
 
-
       // Create a list of all endpoint + body combinations to try in parallel
       final List<Future<Map<String, dynamic>?>> trials = [];
 
@@ -207,14 +201,24 @@ class HomeworkApi {
           trials.add(() async {
             try {
               final url = Uri.parse(endpoint);
-              final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
+              final response = await AppHttpClient.instance
+                  .post(url, headers: headers, body: body)
+                  .timeout(const Duration(seconds: 10));
 
-              if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
+              if (response.statusCode == 200 &&
+                  !ResponseValidator.isHtmlResponse(response.body)) {
                 try {
                   final jsonData = jsonDecode(response.body);
                   if (jsonData is Map) {
                     List<dynamic>? subjectsList;
-                    for (String key in ['subjects', 'subject_list', 'data', 'result', 'subjectList', 'subjectListData']) {
+                    for (String key in [
+                      'subjects',
+                      'subject_list',
+                      'data',
+                      'result',
+                      'subjectList',
+                      'subjectListData',
+                    ]) {
                       if (jsonData[key] != null && jsonData[key] is List) {
                         subjectsList = jsonData[key] as List;
                         break;
@@ -252,7 +256,6 @@ class HomeworkApi {
         'subjects': [],
       };
     } catch (e) {
-      
       return {
         'status': 0,
         'message': 'Error loading subjects: $e',
@@ -274,11 +277,12 @@ class HomeworkApi {
     String? filePath,
   ) async {
     try {
-
       final baseUrl = await UrlManager.getBaseUrl();
 
       // API endpoint: /api/webservice/addhomework
-      final endpoint = '$baseUrl/api/webservice/addhomework';
+
+      // Change /addaa Endpoint by Backend request
+      final endpoint = '$baseUrl/api/webservice/addaa';
       final url = Uri.parse(endpoint);
 
       // Get authentication headers dynamically
@@ -299,7 +303,7 @@ class HomeworkApi {
       if (userId.isNotEmpty) {
         multipartHeaders['User-ID'] = userId;
       }
-      
+
       // Add student_session_id to headers if needed by some backend configurations
       if (studentSessionId.isNotEmpty) {
         multipartHeaders['Student-Session-ID'] = studentSessionId;
@@ -322,7 +326,6 @@ class HomeworkApi {
         multipartHeaders['Cookie'] = cookieValue;
       }
 
-
       // Create multipart request
       final request = http.MultipartRequest('POST', url);
       request.headers.addAll(multipartHeaders);
@@ -343,20 +346,19 @@ class HomeworkApi {
         throw Exception('Student ID is required. Please login again.');
       }
 
-
       // Use standard field names as per API spec
       // The API expects: homework_id, student_id, message, file
       request.fields['homework_id'] = homeworkIdStr;
       request.fields['id'] = homeworkIdStr; // Alias for some backend versions
       request.fields['student_id'] = studentIdStr;
       request.fields['message'] = messageStr;
-      request.fields['student_message'] = messageStr; // Alias for some backend versions
-      
+      request.fields['student_message'] =
+          messageStr; // Alias for some backend versions
+
       // Add student_session_id if available (often required for correct record association)
       if (studentSessionId.isNotEmpty) {
         request.fields['student_session_id'] = studentSessionId;
       }
-
 
       // Add file if provided
       if (filePath != null && filePath.isNotEmpty) {
@@ -433,7 +435,6 @@ class HomeworkApi {
 
       // Check if response is HTML (database error page)
       if (ResponseValidator.isHtmlResponse(responseBody)) {
-
         // Try to extract error message from HTML
         String errorMsg =
             'Database error occurred. Please check your homework ID and student ID.';
@@ -446,8 +447,6 @@ class HomeworkApi {
           errorMsg =
               'Database error: Invalid data format. Please check your input.';
         }
-
-        
 
         return {
           'status': 0,
@@ -468,7 +467,8 @@ class HomeworkApi {
 
           // Check response status - handle both string and numeric status
           final dynamic status = data['status'];
-          final dynamic msg = data['msg'] ?? data['message'] ?? data['validate_storage'];
+          final dynamic msg =
+              data['msg'] ?? data['message'] ?? data['validate_storage'];
           final dynamic error = data['error'];
 
           final bool isSuccess =
@@ -479,7 +479,6 @@ class HomeworkApi {
               (msg != null && msg.toString().toLowerCase().contains('success'));
 
           if (isSuccess) {
-            
             // Extract attachment URL if present in response
             String? attachmentUrl;
             final possibleAttachmentKeys = [
@@ -494,14 +493,14 @@ class HomeworkApi {
               'uploaded_file_url',
               'uploadedFileUrl',
             ];
-            
+
             for (final key in possibleAttachmentKeys) {
               if (data[key] != null && data[key].toString().trim().isNotEmpty) {
                 attachmentUrl = data[key].toString().trim();
                 break;
               }
             }
-            
+
             return {
               'status': 1,
               'msg': msg?.toString() ?? 'Success',
@@ -510,11 +509,12 @@ class HomeworkApi {
             };
           } else {
             // Check for validate_storage first as per user request
-            String errorMsg = data['validate_storage']?.toString() ??
+            String errorMsg =
+                data['validate_storage']?.toString() ??
                 msg?.toString() ??
                 data['message']?.toString() ??
                 'Failed to submit homework';
-            
+
             // Handle detailed error object (e.g. {"file": "File type not allowed"})
             if (error != null) {
               if (error is Map) {
@@ -522,7 +522,7 @@ class HomeworkApi {
                 error.forEach((key, value) {
                   // Only add error if message is not empty
                   if (value != null && value.toString().trim().isNotEmpty) {
-                     errorList.add('$value');
+                    errorList.add('$value');
                   }
                 });
                 if (errorList.isNotEmpty) {
@@ -532,18 +532,16 @@ class HomeworkApi {
                 errorMsg = error.toString();
               }
             }
-            
+
             return {
-              'status': 0, 
-              'msg': errorMsg, 
-              'message': errorMsg, 
+              'status': 0,
+              'msg': errorMsg,
+              'message': errorMsg,
               'error': error,
               'validate_storage': data['validate_storage'],
             };
           }
         } catch (parseError) {
-          
-
           if (responseBody.toLowerCase().contains('success') ||
               responseBody.toLowerCase().contains('"status":1') ||
               responseBody.toLowerCase().contains('"status":"1"')) {
@@ -561,7 +559,6 @@ class HomeworkApi {
           };
         }
       } else {
-
         // Try to parse error response
         String errorMsg = 'Server error: ${streamedResponse.statusCode}';
         try {
@@ -580,7 +577,6 @@ class HomeworkApi {
             'responseBody': responseBody,
           };
         } catch (e) {
-
           // Try to extract any error message from the raw response
           if (responseBody.isNotEmpty) {
             // Look for common error patterns
@@ -601,8 +597,6 @@ class HomeworkApi {
         }
       }
     } catch (e) {
-      
-
       return {
         'status': 0,
         'msg': 'Error submitting homework: $e',
@@ -618,7 +612,6 @@ class HomeworkApi {
       final prefs = await SharedPreferences.getInstance();
       return prefs.getString('session_cookie');
     } catch (e) {
-      
       return null;
     }
   }

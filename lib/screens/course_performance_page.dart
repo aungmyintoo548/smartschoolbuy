@@ -18,6 +18,8 @@ import '../providers/app_config_provider.dart';
 import 'online_course/course_assessment_detail_page.dart';
 import 'online_course/course_lesson_content_page.dart';
 import 'online_course/online_course_assignment_page.dart';
+import 'online_course/lesson_attachment_viewer_page.dart';
+import 'document_viewer_page.dart';
 import '../models/online_exam.dart';
 import '../services/api/course_api.dart';
 
@@ -1444,6 +1446,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                         ),
                       ],
                     ),
+
+                    /*
                     const SizedBox(height: 8),
                     Text(
                       'Total Duration: $duration Hrs',
@@ -1452,6 +1456,7 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                         color: Colors.black54,
                       ),
                     ),
+                    */
                   ],
                 ),
               ),
@@ -1474,6 +1479,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
             ],
           ),
           const SizedBox(height: 16),
+
+          /* Disable by BE Request
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -1492,6 +1499,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
               label: const Text('Watch Intro Video'),
             ),
           ),
+
+          */
 
           /* Diasble by BE Request 
           if (_isCourseCompleted()) ...[
@@ -1660,13 +1669,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                         ),
                       if ((type == 'lesson' || type == 'pdf') &&
                           !_hasVideo(item) &&
-                          !hasAttachmentsFetched &&
                           !isLoadingAttachments)
                         GestureDetector(
-                          // onTap: () => _fetchAttachments(item),
-                          onTap: () {
-                            //Show PDF attachments if available by pdf viewer or download if not available
-                          },
+                          onTap: () => _openLessonAttachment(item),
                           child: const Padding(
                             padding: EdgeInsets.only(top: 4),
                             child: Row(
@@ -1746,14 +1751,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
 
   Widget _buildAttachmentItem(Map<String, dynamic> attachment) {
     final fileName = attachment['attachment']?.toString() ?? 'Attachment';
-    final fileUrl = attachment['attachment_url']?.toString() ?? '';
 
     return InkWell(
-      onTap: () {
-        if (fileUrl.isNotEmpty) {
-          _launchVideo(fileUrl);
-        }
-      },
+      onTap: () => _openAttachment(attachment),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1789,62 +1789,277 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
     );
   }
 
-  Future<void> _fetchAttachments(Map<String, dynamic> item) async {
+  /// Fetches a lesson's attachments and opens them.
+  ///
+  /// A lone attachment opens straight away; several are kept in
+  /// [_lessonAttachments] so the row renders them as a grid to pick from.
+  Future<void> _openLessonAttachment(Map<String, dynamic> item) async {
+    debugPrint('Fetching attachments for lesson: ${item['title']}');
     final lessonId = item['id']?.toString() ?? '';
-    final sectionId = item['section_id']?.toString() ?? '';
-
     if (lessonId.isEmpty) return;
 
     setState(() {
       _loadingAttachments.add(lessonId);
     });
 
+    var attachments = <Map<String, dynamic>>[];
     try {
       final response = await ApiService.getLessonAttachments(lessonId);
-
-      List<Map<String, dynamic>> attachmentsList = [];
-      if (response['attachments'] != null) {
-        attachmentsList = List<Map<String, dynamic>>.from(
-          response['attachments'],
-        );
-      } else if (response['data'] != null && response['data'] is List) {
-        attachmentsList = List<Map<String, dynamic>>.from(response['data']);
-      }
-
-      // Resolve URLs
-      final baseUrl = await UrlManager.getBaseUrl();
-      for (var att in attachmentsList) {
-        final path = att['attachment']?.toString() ?? '';
-        if (path.isNotEmpty && !path.startsWith('http')) {
-          // Dynamic path format: /uploads/course_content/$sectionid/$lesson_id/$attachment_name
-          if (sectionId.isNotEmpty && lessonId.isNotEmpty) {
-            att['attachment_url'] =
-                '$baseUrl/uploads/course_content/$sectionId/$lessonId/$path';
-          } else {
-            // Fallback to legacy path if IDs are missing
-            att['attachment_url'] = '$baseUrl/user/studentcourse/$path';
-          }
-        } else {
-          att['attachment_url'] = path;
-        }
-      }
-
-      setState(() {
-        _lessonAttachments[lessonId] = attachmentsList;
-        if (attachmentsList.isEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No attachments found for this lesson'),
-              duration: Duration(seconds: 1),
-            ),
-          );
-        }
-      });
+      attachments = await _resolveAttachments(response, item);
     } finally {
-      setState(() {
-        _loadingAttachments.remove(lessonId);
-      });
+      if (mounted) {
+        setState(() {
+          _loadingAttachments.remove(lessonId);
+        });
+      }
     }
+
+    if (!mounted) return;
+
+    if (attachments.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No attachments found for this lesson'),
+          duration: Duration(seconds: 1),
+        ),
+      );
+      return;
+    }
+
+    if (attachments.length == 1) {
+      await _openAttachment(attachments.first);
+      return;
+    }
+
+    setState(() {
+      _lessonAttachments[lessonId] = attachments;
+    });
+  }
+
+  /// Flattens the shapes the attachments endpoint replies with into a plain
+  /// list of entries carrying an absolute `attachment_url`.
+  ///
+  /// The list may arrive under `attachments` or `data`, but a lesson with a
+  /// single file answers with a bare `{"attachment_url": "https://…"}` object.
+  Future<List<Map<String, dynamic>>> _resolveAttachments(
+    Map<String, dynamic> response,
+    Map<String, dynamic> item,
+  ) async {
+    final raw = <Map<String, dynamic>>[];
+
+    void collect(dynamic value) {
+      if (value is List) {
+        for (final entry in value) {
+          if (entry is Map) raw.add(Map<String, dynamic>.from(entry));
+        }
+      } else if (value is Map) {
+        raw.add(Map<String, dynamic>.from(value));
+      }
+    }
+
+    if (response['attachments'] != null) {
+      collect(response['attachments']);
+    } else if (response['data'] != null) {
+      collect(response['data']);
+    } else if (response['attachment_url'] != null ||
+        response['attachment'] != null) {
+      collect(response);
+    }
+
+    final lessonId = item['id']?.toString() ?? '';
+    final sectionId = item['section_id']?.toString() ?? '';
+    final baseUrl = await UrlManager.getBaseUrl();
+
+    final resolved = <Map<String, dynamic>>[];
+    for (final att in raw) {
+      final url = _attachmentUrl(att, baseUrl, sectionId, lessonId);
+      if (url.isEmpty) continue;
+      att['attachment_url'] = url;
+      att['attachment'] = _attachmentName(att, url);
+      resolved.add(att);
+    }
+    return resolved;
+  }
+
+  String _attachmentUrl(
+    Map<String, dynamic> att,
+    String baseUrl,
+    String sectionId,
+    String lessonId,
+  ) {
+    // A pre-signed S3 link is already absolute — never rebuild it, the
+    // signature lives in the query string.
+    final direct = att['attachment_url']?.toString() ?? '';
+    if (direct.startsWith('http')) return direct;
+
+    final path = att['attachment']?.toString() ?? '';
+    if (path.isEmpty) return direct;
+    if (path.startsWith('http')) return path;
+
+    // Dynamic path format: /uploads/course_content/$sectionid/$lesson_id/$attachment_name
+    if (sectionId.isNotEmpty && lessonId.isNotEmpty) {
+      return '$baseUrl/uploads/course_content/$sectionId/$lessonId/$path';
+    }
+    // Fallback to legacy path if IDs are missing
+    return '$baseUrl/user/studentcourse/$path';
+  }
+
+  String _attachmentName(Map<String, dynamic> att, String url) {
+    final name = att['attachment']?.toString() ?? '';
+    if (name.isNotEmpty && !name.startsWith('http')) return name;
+
+    // Fall back to the file name in the URL, minus any signing query string.
+    final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+    return segments.isEmpty ? 'Attachment' : segments.last;
+  }
+
+  /// Types [DocumentViewerPage] can display: Word/Excel/PowerPoint and other
+  /// text documents via its Google Docs viewer, images natively.
+  static const _viewableAttachmentTypes = {
+    '.doc',
+    '.docx',
+    '.xls',
+    '.xlsx',
+    '.ppt',
+    '.pptx',
+    '.rtf',
+    '.txt',
+    '.csv',
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.gif',
+    '.bmp',
+    '.webp',
+  };
+
+  /// Shows a resolved attachment.
+  ///
+  /// PDFs are saved to disk first and rendered from that local copy; Word and
+  /// the other types above open in [DocumentViewerPage], which needs the
+  /// remote link rather than a file. Anything else goes to the platform.
+  Future<void> _openAttachment(Map<String, dynamic> attachment) async {
+    if (!mounted) return;
+
+    final url = attachment['attachment_url']?.toString() ?? '';
+    if (url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Attachment link is missing')),
+      );
+      return;
+    }
+
+    final name = attachment['attachment']?.toString() ?? 'Attachment';
+
+    // Signed links carry a query string, so test the path rather than the URL.
+    final path = Uri.tryParse(url)?.path.toLowerCase() ?? url.toLowerCase();
+
+    if (!path.endsWith('.pdf')) {
+      if (_viewableAttachmentTypes.any(path.endsWith)) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (_) =>
+                    DocumentViewerPage(documentUrl: url, documentTitle: name),
+          ),
+        );
+      } else {
+        await _launchVideo(url);
+      }
+      return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('Downloading $name…'),
+        duration: const Duration(minutes: 1),
+      ),
+    );
+
+    File file;
+    try {
+      file = await _downloadAttachmentFile(url, _attachmentFileName(name, url));
+    } catch (_) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Could not download $name'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    messenger.hideCurrentSnackBar();
+    if (!mounted) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => LessonAttachmentViewerPage(filePath: file.path, title: name),
+      ),
+    );
+  }
+
+  /// Downloads [url] into the app's documents directory and returns the file.
+  ///
+  /// A copy already on disk is reused, so reopening a lesson does not
+  /// re-download — and still works once the pre-signed link has expired.
+  Future<File> _downloadAttachmentFile(String url, String fileName) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final folder = Directory('${dir.path}/lesson_attachments');
+    if (!await folder.exists()) {
+      await folder.create(recursive: true);
+    }
+
+    final file = File('${folder.path}/$fileName');
+    if (await file.exists() && await file.length() > 0) return file;
+
+    final response = await AppHttpClient.instance.get(
+      Uri.parse(url),
+      headers: await _attachmentHeaders(url),
+    );
+    if (response.statusCode != 200) {
+      throw Exception('Download failed: ${response.statusCode}');
+    }
+
+    await file.writeAsBytes(response.bodyBytes);
+    return file;
+  }
+
+  /// Auth headers for an attachment download, but only for the school's own
+  /// host: a pre-signed S3 link carries its credentials in the query string
+  /// and is rejected outright if a second auth mechanism is sent with it.
+  Future<Map<String, String>> _attachmentHeaders(String url) async {
+    final host = Uri.tryParse(url)?.host ?? '';
+    final baseHost = Uri.tryParse(await UrlManager.getBaseUrl())?.host ?? '';
+    if (host.isEmpty || host != baseHost) return {};
+
+    final headers = await DynamicApiHeaders.getCompleteHeaders();
+    final prefs = await SharedPreferences.getInstance();
+    final sessionCookie = prefs.getString('session_cookie');
+    if (sessionCookie != null) {
+      headers['Cookie'] = sessionCookie;
+    }
+    return headers;
+  }
+
+  /// A safe on-disk name for an attachment, ending in `.pdf`.
+  String _attachmentFileName(String name, String url) {
+    var fileName = name;
+    if (fileName.isEmpty || fileName == 'Attachment') {
+      final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+      fileName = segments.isEmpty ? 'attachment.pdf' : segments.last;
+    }
+
+    fileName = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    if (!fileName.toLowerCase().endsWith('.pdf')) {
+      fileName = '$fileName.pdf';
+    }
+    return fileName;
   }
 
   Widget _buildTypeIcon(Map<String, dynamic> item) {
@@ -1949,15 +2164,17 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
             ),
             content: const Text(
               'Great job! You\'ve successfully completed the course. '
-              'Keep learning and growing 🚀\n\n'
-              'You can now download your certificate!',
+              'Keep learning and growing 🚀\n\n',
+              //    'You can now download your certificate!',
               style: TextStyle(fontSize: 16, height: 1.5),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Later'),
+                child: const Text('Ok'),
               ),
+
+              /* Disable By BE Request
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
@@ -1970,6 +2187,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                   foregroundColor: Colors.white,
                 ),
               ),
+
+              */
             ],
           ),
     );

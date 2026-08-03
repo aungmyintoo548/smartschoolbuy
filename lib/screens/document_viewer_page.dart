@@ -37,13 +37,14 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
     // Check file type and open in appropriate viewer
     // Remove query parameters for extension check
     final cleanUrl = widget.documentUrl.split('?').first.toLowerCase();
-    
-    isImage = cleanUrl.endsWith('.jpg') || 
-              cleanUrl.endsWith('.jpeg') || 
-              cleanUrl.endsWith('.png') || 
-              cleanUrl.endsWith('.gif') || 
-              cleanUrl.endsWith('.bmp') || 
-              cleanUrl.endsWith('.webp');
+
+    isImage =
+        cleanUrl.endsWith('.jpg') ||
+        cleanUrl.endsWith('.jpeg') ||
+        cleanUrl.endsWith('.png') ||
+        cleanUrl.endsWith('.gif') ||
+        cleanUrl.endsWith('.bmp') ||
+        cleanUrl.endsWith('.webp');
 
     if (!isImage) {
       _initializeWebView();
@@ -58,42 +59,43 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
     try {
       // Use Google Docs Viewer for document files only
       final encodedUrl = Uri.encodeComponent(widget.documentUrl);
-      final viewerUrl = 'https://docs.google.com/viewer?url=$encodedUrl&embedded=true';
+      final viewerUrl =
+          'https://docs.google.com/viewer?url=$encodedUrl&embedded=true';
 
-      _controller = WebViewController()
-        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..setBackgroundColor(Colors.white)
-        ..setNavigationDelegate(
-          NavigationDelegate(
-            onPageStarted: (String url) {
-              if (mounted) {
-                setState(() {
-                  isLoading = true;
-                  errorMessage = null;
-                });
-              }
-            },
-            onPageFinished: (String url) {
-              if (mounted) {
-                setState(() {
-                  isLoading = false;
-                });
-              }
-            },
-            onWebResourceError: (WebResourceError error) {
-              
-              if (mounted) {
-                setState(() {
-                  isLoading = false;
-                  errorMessage = 'Failed to load document: ${error.description}';
-                });
-              }
-            },
-          ),
-        )
-        ..loadRequest(Uri.parse(viewerUrl));
+      _controller =
+          WebViewController()
+            ..setJavaScriptMode(JavaScriptMode.unrestricted)
+            ..setBackgroundColor(Colors.white)
+            ..setNavigationDelegate(
+              NavigationDelegate(
+                onPageStarted: (String url) {
+                  if (mounted) {
+                    setState(() {
+                      isLoading = true;
+                      errorMessage = null;
+                    });
+                  }
+                },
+                onPageFinished: (String url) {
+                  if (mounted) {
+                    setState(() {
+                      isLoading = false;
+                    });
+                  }
+                },
+                onWebResourceError: (WebResourceError error) {
+                  if (mounted) {
+                    setState(() {
+                      isLoading = false;
+                      errorMessage =
+                          'Failed to load document: ${error.description}';
+                    });
+                  }
+                },
+              ),
+            )
+            ..loadRequest(Uri.parse(viewerUrl));
     } catch (e) {
-      
       if (mounted) {
         setState(() {
           isLoading = false;
@@ -110,17 +112,16 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       appBar: AppBar(
         title: Text(
           widget.documentTitle,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         actions: [
+          /* Disable by BE Request
           IconButton(
             icon: const Icon(Icons.download),
             tooltip: 'Save/Share',
             onPressed: () => _downloadFile(context),
           ),
+          */
           if (!isImage)
             IconButton(
               icon: const Icon(Icons.refresh),
@@ -142,7 +143,9 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       });
 
       // Download file to temporary directory
-      final response = await AppHttpClient.instance.get(Uri.parse(widget.documentUrl));
+      final response = await AppHttpClient.instance.get(
+        Uri.parse(widget.documentUrl),
+      );
       if (response.statusCode != 200) {
         throw Exception('Failed to download file: ${response.statusCode}');
       }
@@ -150,8 +153,8 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       final dir = await getTemporaryDirectory();
       String filename = p.basename(Uri.parse(widget.documentUrl).path);
       if (filename.isEmpty || !filename.contains('.')) {
-         filename = 'document_${DateTime.now().millisecondsSinceEpoch}';
-         // Add extension based on content-type if possible, or default
+        filename = 'document_${DateTime.now().millisecondsSinceEpoch}';
+        // Add extension based on content-type if possible, or default
       }
 
       final file = File('${dir.path}/$filename');
@@ -164,16 +167,14 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       // Share the downloaded file
       // final xFile = XFile(file.path);
       // await Share.shareXFiles([xFile], text: 'Download ${widget.documentTitle}');
-
     } catch (e) {
-      
       if (mounted) {
         setState(() {
           isLoading = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sharing file: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error sharing file: $e')));
       }
     }
   }
@@ -198,10 +199,7 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
                 SizedBox(height: 16),
                 Text(
                   'Loading document...',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
                 ),
               ],
             ),
@@ -217,51 +215,47 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       child: Center(
         child: CachedNetworkImage(
           imageUrl: widget.documentUrl,
-          placeholder: (context, url) => const Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text(
-                  'Loading image...',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
+          placeholder:
+              (context, url) => const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text(
+                      'Loading image...',
+                      style: TextStyle(fontSize: 14, color: Colors.white),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          errorWidget: (context, url, error) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 64,
-                  color: Colors.red,
+              ),
+          errorWidget:
+              (context, url, error) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: Colors.red,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Failed to load image',
+                      style: const TextStyle(fontSize: 14, color: Colors.white),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      error.toString(),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Failed to load image',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  error.toString(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.white70,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
+              ),
           fit: BoxFit.contain,
         ),
       ),
@@ -275,19 +269,12 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.red,
-            ),
+            const Icon(Icons.error_outline, size: 64, color: Colors.red),
             const SizedBox(height: 16),
             Text(
               errorMessage ?? 'Failed to load document',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.red,
-              ),
+              style: const TextStyle(fontSize: 14, color: Colors.red),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(

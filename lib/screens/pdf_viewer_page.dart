@@ -41,7 +41,9 @@ class _PDFViewerPageState extends State<PDFViewerPage> {
       });
 
       // Download the file
-      final response = await AppHttpClient.instance.get(Uri.parse(widget.documentUrl));
+      final response = await AppHttpClient.instance.get(
+        Uri.parse(widget.documentUrl),
+      );
 
       if (response.statusCode != 200) {
         throw Exception('Failed to download file: ${response.statusCode}');
@@ -89,11 +91,14 @@ class _PDFViewerPageState extends State<PDFViewerPage> {
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         actions: [
+          /* Disable by BE Request
           IconButton(
             icon: const Icon(Icons.download),
             tooltip: 'Save/Share',
             onPressed: () => _downloadFile(context),
           ),
+
+          */
           if (totalPages > 0)
             Center(
               child: Padding(

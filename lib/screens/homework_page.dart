@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -38,7 +39,8 @@ Future<String> _resolveDocumentUrl(
     return Uri.encodeFull(trimmedPath);
   }
 
-  final baseUrl = await _resolveBaseUrl();
+  // final baseUrl = await _resolveBaseUrl();
+  final baseUrl = "https://d2zqt5abdakoli.cloudfront.net";
   if (baseUrl.isEmpty) return '';
 
   String normalizedPath = trimmedPath;
@@ -96,6 +98,7 @@ Future<void> _launchDocument(
       studentId: studentId,
       isTeacherAttachment: isTeacherAttachment,
     );
+
     if (resolvedUrl.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -663,14 +666,16 @@ class _HomeworkPageState extends State<HomeworkPage> {
   Widget _buildHomeworkCard(Homework homework) {
     final appConfig = Provider.of<AppConfigProvider>(context);
     final primaryColor = appConfig.primaryColorObj;
-
+    debugPrint(
+      'Building homework card for: ${homework.formattedSubmissionDate} (${homework.submittedAt})',
+    );
     // CRITICAL: For submitted homework, show actual submission date
     final formattedHomeworkDueDate = homework.validatedSubmissionDate;
     String formattedSubmittedAt = '';
 
     if (homework.submittedAt.isNotEmpty) {
       formattedSubmittedAt = homework.formatDateForDisplay(
-        homework.submittedAt,
+        homework.submissionDate,
       );
       // If status is submitted but no submitted_at, use today's date
       if (formattedSubmittedAt.isEmpty) {
@@ -774,7 +779,10 @@ class _HomeworkPageState extends State<HomeworkPage> {
                 if (homework.evaluatedByWithId.isNotEmpty &&
                     homework.status.toLowerCase() == 'evaluated')
                   _buildInfoRow('Evaluated By', homework.evaluatedByWithId),
+
+                /* Disable by BE Request
                 _buildInfoRow('Max Marks', homework.maxMarks),
+              */
                 if (homework.marksObtained.isNotEmpty &&
                     homework.marksObtained != '0.00' &&
                     homework.marksObtained != '0')
@@ -1675,8 +1683,9 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                                   onPressed: _selectFile,
                                   icon: const Icon(Icons.folder_open, size: 18),
                                   label: const Text(
-                                    'Choose',
+                                    'Choose PDF / Image',
                                     style: TextStyle(fontSize: 13),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor:
@@ -1942,25 +1951,73 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
     return 'Upload New Document';
   }
 
+  /// What the "Choose" button accepts: a PDF, or any image the submission
+  /// flow can prepare.
+  static const _selectableExtensions = [
+    'pdf',
+    'jpg',
+    'jpeg',
+    'png',
+    'gif',
+    'bmp',
+    'webp',
+    'heic',
+    'heif',
+  ];
+
   void _selectFile() async {
     try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1080,
-        imageQuality: 85,
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: _selectableExtensions,
       );
+      if (result == null || result.files.isEmpty) return;
 
-      await _handleImageSelection(image);
+      final path = result.files.first.path;
+      if (path == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Unable to access selected file'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      await _handleFileSelection(path);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error selecting image: $e'),
+          content: Text('Error selecting file: $e'),
           backgroundColor: Colors.red,
         ),
       );
     }
+  }
+
+  /// Accepts a picked file. PDFs are attached as-is; images keep going through
+  /// [_handleImageSelection] so formats the server rejects become JPEG.
+  Future<void> _handleFileSelection(String path) async {
+    if (p.extension(path).toLowerCase() != '.pdf') {
+      await _handleImageSelection(XFile(path));
+      return;
+    }
+
+    final fileName = p.basename(path);
+    setState(() {
+      selectedFile = 'PDF: $fileName';
+      selectedFilePath = path;
+    });
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('PDF selected: $fileName'),
+        backgroundColor: Colors.green,
+      ),
+    );
   }
 
   void _takePhoto() async {
