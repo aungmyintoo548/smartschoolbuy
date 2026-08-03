@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../utils/url_manager.dart';
 import '../auth_service.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -34,8 +34,7 @@ class CurrencyApi {
       final url = Uri.parse(await AppConfig.getApiEndpoint('get_currency_list'));
 
       
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
       
 
@@ -95,8 +94,7 @@ class CurrencyApi {
       final url = Uri.parse(await AppConfig.getApiEndpoint('updatestudentcurrency'));
 
       
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {
@@ -138,8 +136,7 @@ class CurrencyApi {
       final url = Uri.parse(await AppConfig.getApiEndpoint('updatestudentlanguage'));
 
       
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
 
       if (response.statusCode != 200) {

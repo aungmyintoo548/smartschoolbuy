@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:io';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:path_provider/path_provider.dart';
 // import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as p;
@@ -142,7 +142,7 @@ class _DocumentViewerPageState extends State<DocumentViewerPage> {
       });
 
       // Download file to temporary directory
-      final response = await http.get(Uri.parse(widget.documentUrl));
+      final response = await AppHttpClient.instance.get(Uri.parse(widget.documentUrl));
       if (response.statusCode != 200) {
         throw Exception('Failed to download file: ${response.statusCode}');
       }

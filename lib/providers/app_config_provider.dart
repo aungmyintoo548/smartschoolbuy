@@ -13,6 +13,7 @@ class AppConfigProvider extends ChangeNotifier {
   bool _isLoadingCurrencies = false;
   String? _selectedCurrencyId;
   String _baseUrl = '';
+  String _dynamicLogo = '';
   String _cachedLogo = '';
   String _cachedSchoolName = 'Smart School';
   String _cachedPrimaryColor = '#424242';
@@ -49,8 +50,11 @@ class AppConfigProvider extends ChangeNotifier {
 
   // Getters for specific config values
   String get appLogo {
+    // 0. Highest priority: logo fetched from the welcome/get_logo endpoint
+    if (_dynamicLogo.isNotEmpty) return _dynamicLogo;
+
     final logoFromConfig = _appConfig?['app_logo']?.toString() ?? '';
-    
+
     // 1. Try logo from config memory first
     if (logoFromConfig.isNotEmpty && logoFromConfig.toLowerCase() != 'null') {
       if (logoFromConfig.startsWith('http')) return logoFromConfig;
@@ -328,6 +332,10 @@ class AppConfigProvider extends ChangeNotifier {
     } catch (e) {
     }
 
+    // Fetch the dynamic logo from the welcome/get_logo endpoint. This is the
+    // authoritative source for the school logo used on the login and dashboard.
+    await _loadDynamicLogo();
+
     try {
       final config = await ApiService.getAppConfiguration();
       
@@ -364,6 +372,27 @@ class AppConfigProvider extends ChangeNotifier {
 
   Future<void> refreshConfig() async {
     await loadAppConfig();
+  }
+
+  /// Fetch the school logo from the `welcome/get_logo` endpoint and cache it.
+  /// Keeps [AppConfig.getAppLogo] in sync so screens that read directly from
+  /// SharedPreferences (e.g. the login page fallback) also get the fresh logo.
+  Future<void> _loadDynamicLogo() async {
+    try {
+      final dynamicLogo = await ApiService.getSchoolLogo();
+      if (dynamicLogo.isNotEmpty && dynamicLogo != _dynamicLogo) {
+        _dynamicLogo = dynamicLogo;
+        await AppConfig.setAppLogo(dynamicLogo);
+        notifyListeners();
+      }
+    } catch (e) {
+      // Keep any previously known logo on failure
+    }
+  }
+
+  /// Public trigger to refresh only the logo (used by the login page).
+  Future<void> refreshLogo() async {
+    await _loadDynamicLogo();
   }
 
   Future<void> loadCurrencyOptions() async {

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -20,7 +20,7 @@ class StudentManagementApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -57,7 +57,7 @@ class StudentManagementApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       

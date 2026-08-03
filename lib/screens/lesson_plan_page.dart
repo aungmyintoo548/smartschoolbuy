@@ -4,7 +4,7 @@ import '../config/app_config.dart';
 import '../services/auth_service.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_config_provider.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'dart:convert';
 import '../widgets/translated_text.dart';
 import 'syllabus_detail_page.dart';
@@ -86,7 +86,7 @@ class _LessonPlanPageState extends State<LessonPlanPage> {
       
       
 
-      final response = await http.post(url, headers: headers, body: body).timeout(
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(
         const Duration(seconds: 15),
       );
 
@@ -196,7 +196,7 @@ class _LessonPlanPageState extends State<LessonPlanPage> {
       
       
       
-      final response = await http.post(url, headers: headers, body: body).timeout(
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(
         const Duration(seconds: 10),
       );
       

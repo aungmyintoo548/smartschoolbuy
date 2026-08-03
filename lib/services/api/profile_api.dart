@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../config/app_config.dart';
 import '../../utils/dynamic_api_headers.dart';
 import '../auth_service.dart';
@@ -19,7 +20,7 @@ class ProfileApi {
       
       
       
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse('${await baseUrl}/api/webservice/getStudentProfile'),
         headers: headers,
         body: jsonEncode({
@@ -70,7 +71,7 @@ class ProfileApi {
       for (String url in endpoints) {
         try {
           
-          final response = await http.post(
+          final response = await AppHttpClient.instance.post(
             Uri.parse(url),
             headers: headers,
             body: jsonEncode(profileData),
@@ -107,7 +108,7 @@ class ProfileApi {
   }) async {
     try {
       final headers = await DynamicApiHeaders.getCompleteHeaders();
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse('${await baseUrl}/api/webservice/changePassword'),
         headers: headers,
         body: jsonEncode({
@@ -153,7 +154,7 @@ class ProfileApi {
       
       
       
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         url,
         headers: headers,
         body: jsonEncode(body),
@@ -186,7 +187,7 @@ class ProfileApi {
   }) async {
     try {
       final headers = await DynamicApiHeaders.getCompleteHeaders();
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse('${await baseUrl}/api/webservice/resetPassword'),
         headers: headers,
         body: jsonEncode({

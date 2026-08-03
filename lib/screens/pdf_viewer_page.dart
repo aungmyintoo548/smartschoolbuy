@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 // import 'package:share_plus/share_plus.dart';
@@ -41,7 +41,7 @@ class _PDFViewerPageState extends State<PDFViewerPage> {
       });
 
       // Download the file
-      final response = await http.get(Uri.parse(widget.documentUrl));
+      final response = await AppHttpClient.instance.get(Uri.parse(widget.documentUrl));
 
       if (response.statusCode != 200) {
         throw Exception('Failed to download file: ${response.statusCode}');

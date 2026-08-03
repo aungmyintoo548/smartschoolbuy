@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
@@ -45,7 +46,7 @@ class DailyAssignmentApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -103,7 +104,7 @@ class DailyAssignmentApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -273,7 +274,7 @@ class DailyAssignmentApi {
         }
       }
 
-      final streamed = await request.send();
+      final streamed = await AppHttpClient.instance.send(request);
       final response = await http.Response.fromStream(streamed);
 
       
@@ -435,8 +436,7 @@ class DailyAssignmentApi {
       
       
 
-      final response = await http
-          .post(Uri.parse(endpoint), headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(Uri.parse(endpoint), headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
 
       

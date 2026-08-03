@@ -23,13 +23,18 @@ const _homeworkUploadPrefix = 'uploads/homework/';
 // Resolve document URL with support for:
 // 1. Student submission: /uploads/homework/assignment/{{file_name}}
 // 2. Homework attachment: /uploads/homework/daily_assignment/{{file_name}}
-Future<String> _resolveDocumentUrl(String documentPath, {String? studentId, bool isTeacherAttachment = false}) async {
+Future<String> _resolveDocumentUrl(
+  String documentPath, {
+  String? studentId,
+  bool isTeacherAttachment = false,
+}) async {
   final trimmedPath = documentPath.trim();
   if (trimmedPath.isEmpty) return '';
 
   final lowercasePath = trimmedPath.toLowerCase();
   // If already a full URL, return as-is
-  if (lowercasePath.startsWith('http://') || lowercasePath.startsWith('https://')) {
+  if (lowercasePath.startsWith('http://') ||
+      lowercasePath.startsWith('https://')) {
     return Uri.encodeFull(trimmedPath);
   }
 
@@ -37,7 +42,7 @@ Future<String> _resolveDocumentUrl(String documentPath, {String? studentId, bool
   if (baseUrl.isEmpty) return '';
 
   String normalizedPath = trimmedPath;
-  
+
   // Handle student submitted homework attachments
   // Extract filename and force path to /uploads/homework/assignment/
   if (!isTeacherAttachment) {
@@ -77,11 +82,20 @@ Future<String> _resolveBaseUrl() async {
   return baseUrl;
 }
 
-Future<void> _launchDocument(BuildContext context, String documentPath, {String? studentId, bool isTeacherAttachment = false}) async {
+Future<void> _launchDocument(
+  BuildContext context,
+  String documentPath, {
+  String? studentId,
+  bool isTeacherAttachment = false,
+}) async {
   if (documentPath.isEmpty) return;
-  
+
   try {
-    final resolvedUrl = await _resolveDocumentUrl(documentPath, studentId: studentId, isTeacherAttachment: isTeacherAttachment);
+    final resolvedUrl = await _resolveDocumentUrl(
+      documentPath,
+      studentId: studentId,
+      isTeacherAttachment: isTeacherAttachment,
+    );
     if (resolvedUrl.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -95,22 +109,24 @@ Future<void> _launchDocument(BuildContext context, String documentPath, {String?
     }
 
     // Check if it's a PDF file - use dedicated PDF viewer
-    final isPDF = resolvedUrl.toLowerCase().endsWith('.pdf') || 
-                  documentPath.toLowerCase().endsWith('.pdf');
+    final isPDF =
+        resolvedUrl.toLowerCase().endsWith('.pdf') ||
+        documentPath.toLowerCase().endsWith('.pdf');
 
     if (context.mounted) {
       // Extract filename for title
       final fileName = documentPath.split('/').last;
-      
+
       if (isPDF) {
         // Use dedicated PDF viewer for better performance
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => PDFViewerPage(
-              documentUrl: resolvedUrl,
-              documentTitle: fileName,
-            ),
+            builder:
+                (context) => PDFViewerPage(
+                  documentUrl: resolvedUrl,
+                  documentTitle: fileName,
+                ),
           ),
         );
       } else {
@@ -118,10 +134,11 @@ Future<void> _launchDocument(BuildContext context, String documentPath, {String?
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => DocumentViewerPage(
-              documentUrl: resolvedUrl,
-              documentTitle: fileName,
-            ),
+            builder:
+                (context) => DocumentViewerPage(
+                  documentUrl: resolvedUrl,
+                  documentTitle: fileName,
+                ),
           ),
         );
       }
@@ -166,7 +183,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   Future<void> loadHomework() async {
     try {
-
       final userProfile = await AuthService.getUserProfile();
       String studentId = userProfile['student_id'] ?? '';
 
@@ -186,7 +202,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
       }
 
       // Fetch all three statuses in parallel for the subject list and the current view
-      
+
       final results = await Future.wait([
         ApiService.getHomework(studentId, homeworkStatus: 'pending'),
         ApiService.getHomework(studentId, homeworkStatus: 'submitted'),
@@ -200,9 +216,15 @@ class _HomeworkPageState extends State<HomeworkPage> {
       for (int i = 0; i < results.length; i++) {
         final data = results[i];
         final status = ['pending', 'submitted', 'evaluated'][i];
-        
+
         List<dynamic>? rawList;
-        for (String key in ['homeworklist', 'homework_list', 'homework', 'data', 'homeworkList']) {
+        for (String key in [
+          'homeworklist',
+          'homework_list',
+          'homework',
+          'data',
+          'homeworkList',
+        ]) {
           if (data[key] != null && data[key] is List) {
             rawList = data[key] as List<dynamic>;
             break;
@@ -221,12 +243,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
       // Extract unique subjects from ALL fetched homework
       final Set<String> uniqueSubjects = {};
       for (var homework in allFetchedHomework) {
-        if (homework.subjectName.isNotEmpty && homework.subjectCode.isNotEmpty) {
-          uniqueSubjects.add('${homework.subjectName} (${homework.subjectCode})');
+        if (homework.subjectName.isNotEmpty &&
+            homework.subjectCode.isNotEmpty) {
+          uniqueSubjects.add(
+            '${homework.subjectName} (${homework.subjectCode})',
+          );
         }
       }
 
-      final List<String> allSubjects = ['All', ...uniqueSubjects.toList()..sort()];
+      final List<String> allSubjects = [
+        'All',
+        ...uniqueSubjects.toList()..sort(),
+      ];
       _cachedSubjectNames = allSubjects;
       _subjectCacheTime = DateTime.now();
 
@@ -237,24 +265,27 @@ class _HomeworkPageState extends State<HomeworkPage> {
         subjectNames = allSubjects;
         isLoading = false;
         errorMessage = null;
-        
+
         if (!subjectNames.contains(selectedFilter)) {
           selectedFilter = 'All';
           homeworkList = List.from(originalHomeworkList);
         }
       });
-
     } catch (e) {
       if (!mounted) return;
 
       setState(() {
         isLoading = false;
-        if (e.toString().contains('authenticated') || e.toString().contains('login')) {
+        if (e.toString().contains('authenticated') ||
+            e.toString().contains('login')) {
           errorMessage = 'Please login again.';
         } else {
           errorMessage = 'Error loading homework: $e';
         }
-        subjectNames = _cachedSubjectNames.length > 1 ? _cachedSubjectNames : _getDefaultSubjects();
+        subjectNames =
+            _cachedSubjectNames.length > 1
+                ? _cachedSubjectNames
+                : _getDefaultSubjects();
       });
     }
   }
@@ -318,11 +349,12 @@ class _HomeworkPageState extends State<HomeworkPage> {
               illustration: Image.asset(
                 'assets/images/homeworkpage.jpg',
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.assignment_outlined,
-                  color: primaryColor,
-                  size: 40,
-                ),
+                errorBuilder:
+                    (context, error, stackTrace) => Icon(
+                      Icons.assignment_outlined,
+                      color: primaryColor,
+                      size: 40,
+                    ),
               ),
             ),
 
@@ -331,7 +363,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
                 builder: (context, constraints) {
                   final horizontalPadding = constraints.maxWidth * 0.05;
                   final cardWidth = constraints.maxWidth.clamp(320.0, 1000.0);
-                  
+
                   return SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.only(
@@ -384,16 +416,19 @@ class _HomeworkPageState extends State<HomeworkPage> {
               ),
             ),
           ),
-          
+
           const SizedBox(width: 12),
-          
+
           // Subject Dropdown (Right side, fixed width)
           SizedBox(
             width: 90,
             child: DropdownButtonHideUnderline(
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: subjectNames.contains(selectedFilter) ? selectedFilter : 'All',
+                value:
+                    subjectNames.contains(selectedFilter)
+                        ? selectedFilter
+                        : 'All',
                 decoration: InputDecoration(
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
@@ -417,17 +452,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
                   color: Colors.black87,
                 ),
                 icon: const Icon(Icons.arrow_drop_down, size: 20),
-                items: subjectNames.map((subject) {
-                  return DropdownMenuItem<String>(
-                    value: subject,
-                    child: Text(
-                      subject,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  );
-                }).toList(),
+                items:
+                    subjectNames.map((subject) {
+                      return DropdownMenuItem<String>(
+                        value: subject,
+                        child: Text(
+                          subject,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      );
+                    }).toList(),
                 onChanged: (value) {
                   if (value != null) {
                     setState(() {
@@ -443,8 +479,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
       ),
     );
   }
-
-
 
   Widget _buildHomeworkList() {
     if (isLoading) {
@@ -488,11 +522,16 @@ class _HomeworkPageState extends State<HomeworkPage> {
         constraints: const BoxConstraints(minWidth: 70, maxWidth: 80),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? _getStatusColor(status, context) : Colors.grey[200],
+          color:
+              isSelected ? _getStatusColor(status, context) : Colors.grey[200],
           borderRadius: BorderRadius.circular(16),
-          border: isSelected
-              ? Border.all(color: _getStatusColor(status, context), width: 1)
-              : null,
+          border:
+              isSelected
+                  ? Border.all(
+                    color: _getStatusColor(status, context),
+                    width: 1,
+                  )
+                  : null,
         ),
         child: TranslatedText(
           label,
@@ -509,8 +548,12 @@ class _HomeworkPageState extends State<HomeworkPage> {
     );
   }
 
-
-  Widget _buildFileRow(String label, String filePath, {String? studentId, bool isTeacherAttachment = false}) {
+  Widget _buildFileRow(
+    String label,
+    String filePath, {
+    String? studentId,
+    bool isTeacherAttachment = false,
+  }) {
     final fileName = filePath.split('/').last;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -549,21 +592,34 @@ class _HomeworkPageState extends State<HomeworkPage> {
                       ),
                     ),
                     const SizedBox(width: 8),
+
                     Flexible(
                       flex: 0,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: InkWell(
-                          onTap: () => _launchDocument(context, filePath, studentId: studentId, isTeacherAttachment: isTeacherAttachment),
+                          onTap:
+                              () => _launchDocument(
+                                context,
+                                filePath,
+                                studentId: studentId,
+                                isTeacherAttachment: isTeacherAttachment,
+                              ),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Provider.of<AppConfigProvider>(context).secondaryColorObj.withOpacity(0.1),
+                              color: Provider.of<AppConfigProvider>(
+                                context,
+                              ).secondaryColorObj.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: Provider.of<AppConfigProvider>(context).secondaryColorObj.withOpacity(0.3)),
+                              border: Border.all(
+                                color: Provider.of<AppConfigProvider>(
+                                  context,
+                                ).secondaryColorObj.withOpacity(0.3),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -571,14 +627,20 @@ class _HomeworkPageState extends State<HomeworkPage> {
                                 Icon(
                                   Icons.download,
                                   size: 14,
-                                  color: Provider.of<AppConfigProvider>(context).primaryColorObj,
+                                  color:
+                                      Provider.of<AppConfigProvider>(
+                                        context,
+                                      ).primaryColorObj,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   'Download',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Provider.of<AppConfigProvider>(context).primaryColorObj,
+                                    color:
+                                        Provider.of<AppConfigProvider>(
+                                          context,
+                                        ).primaryColorObj,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -607,8 +669,9 @@ class _HomeworkPageState extends State<HomeworkPage> {
     String formattedSubmittedAt = '';
 
     if (homework.submittedAt.isNotEmpty) {
-      formattedSubmittedAt =
-          homework.formatDateForDisplay(homework.submittedAt);
+      formattedSubmittedAt = homework.formatDateForDisplay(
+        homework.submittedAt,
+      );
       // If status is submitted but no submitted_at, use today's date
       if (formattedSubmittedAt.isEmpty) {
         final now = DateTime.now();
@@ -618,9 +681,10 @@ class _HomeworkPageState extends State<HomeworkPage> {
     }
 
     // Priority: submitted_at > today's date (if submitted) > due date
-    final submissionRowValue = formattedSubmittedAt.isNotEmpty
-        ? formattedSubmittedAt
-        : formattedHomeworkDueDate;
+    final submissionRowValue =
+        formattedSubmittedAt.isNotEmpty
+            ? formattedSubmittedAt
+            : formattedHomeworkDueDate;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -702,8 +766,10 @@ class _HomeworkPageState extends State<HomeworkPage> {
                 _buildInfoRow('Submission Date', submissionRowValue),
                 if (homework.evaluationDate.isNotEmpty &&
                     homework.status.toLowerCase() == 'evaluated')
-                  _buildInfoRow('Evaluation Date',
-                      homework.formatDateForDisplay(homework.evaluationDate)),
+                  _buildInfoRow(
+                    'Evaluation Date',
+                    homework.formatDateForDisplay(homework.evaluationDate),
+                  ),
                 _buildInfoRow('Created By', homework.createdByWithStaffId),
                 if (homework.evaluatedByWithId.isNotEmpty &&
                     homework.status.toLowerCase() == 'evaluated')
@@ -738,15 +804,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
                       const TranslatedText(
                         'Description: ',
                         style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87),
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
                       Expanded(
                         child: Text(
                           _cleanHtmlText(homework.description),
                           style: const TextStyle(
-                              fontSize: 13, color: Colors.black54),
+                            fontSize: 13,
+                            color: Colors.black54,
+                          ),
                         ),
                       ),
                     ],
@@ -762,15 +831,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
                       const TranslatedText(
                         'My Message: ',
                         style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87),
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
                       Expanded(
                         child: Text(
                           homework.studentDescription,
                           style: const TextStyle(
-                              fontSize: 13, color: Colors.black54),
+                            fontSize: 13,
+                            color: Colors.black54,
+                          ),
                         ),
                       ),
                     ],
@@ -826,9 +898,9 @@ class _HomeworkPageState extends State<HomeworkPage> {
   // Check if homework has a submission attachment
   bool _hasSubmissionAttachment(Homework homework) {
     return homework.studentLogo.isNotEmpty ||
-           homework.uploadedFileUrl.isNotEmpty;
+        homework.uploadedFileUrl.isNotEmpty;
   }
-  
+
   // Get the submission attachment path (check multiple fields)
   String? _getSubmissionAttachment(Homework homework) {
     // Priority order: studentLogo > uploadedFileUrl > attachedDocument
@@ -843,22 +915,29 @@ class _HomeworkPageState extends State<HomeworkPage> {
     }
     return null;
   }
-  
+
   // Build submission attachment row with download button
-  Widget _buildSubmissionAttachmentRow(Homework homework, BuildContext context) {
+  Widget _buildSubmissionAttachmentRow(
+    Homework homework,
+    BuildContext context,
+  ) {
     final attachmentPath = _getSubmissionAttachment(homework);
     if (attachmentPath == null || attachmentPath.isEmpty) {
       return const SizedBox.shrink();
     }
-    
+
     final fileName = attachmentPath.split('/').last;
-    
+
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.attach_file, color: Provider.of<AppConfigProvider>(context).primaryColorObj, size: 20),
+          Icon(
+            Icons.attach_file,
+            color: Provider.of<AppConfigProvider>(context).primaryColorObj,
+            size: 20,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -888,17 +967,21 @@ class _HomeworkPageState extends State<HomeworkPage> {
           ),
           const SizedBox(width: 8),
           ElevatedButton.icon(
-            onPressed: () => _launchDocument(context, attachmentPath, studentId: homework.studentId, isTeacherAttachment: false),
+            onPressed:
+                () => _launchDocument(
+                  context,
+                  attachmentPath,
+                  studentId: homework.studentId,
+                  isTeacherAttachment: false,
+                ),
             icon: const Icon(Icons.download, size: 16),
             label: const TranslatedText('Download'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Provider.of<AppConfigProvider>(context).primaryColorObj,
+              backgroundColor:
+                  Provider.of<AppConfigProvider>(context).primaryColorObj,
               foregroundColor: Colors.white,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -908,7 +991,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
       ),
     );
   }
-
 
   Color _getStatusColor(String status, BuildContext context) {
     final appConfig = Provider.of<AppConfigProvider>(context, listen: false);
@@ -938,64 +1020,87 @@ class _HomeworkPageState extends State<HomeworkPage> {
       );
 
       try {
-        final homeworkIdToFetch = initialHomework.homeworkId.isNotEmpty 
-            ? initialHomework.homeworkId 
-            : initialHomework.id;
-            
+        final homeworkIdToFetch =
+            initialHomework.homeworkId.isNotEmpty
+                ? initialHomework.homeworkId
+                : initialHomework.id;
+
         final response = await ApiService.getHomeworkById(homeworkIdToFetch);
-        
+
         // Hide loading indicator
         if (mounted) Navigator.pop(context);
 
         // API might return success = true or status = 1
         final dynamic status = response['status'] ?? response['success'];
         final bool isSuccess = status == 1 || status == '1' || status == true;
-        
+
         // If not explicit success, check if we got a homework object anyway (parsing fallback)
-        final isHomeworkResponse = response.containsKey('homework') || response.containsKey('homework_detail');
+        final isHomeworkResponse =
+            response.containsKey('homework') ||
+            response.containsKey('homework_detail');
 
         if (isSuccess || isHomeworkResponse) {
           // The response might contain the homework object in various keys
-          var homeworkData = response['homework'] ?? response['homework_detail'] ?? response['data'];
-          
+          var homeworkData =
+              response['homework'] ??
+              response['homework_detail'] ??
+              response['data'];
+
           // If response is the homework object itself (direct return)
           if (homeworkData == null && response.containsKey('subject_name')) {
             homeworkData = response;
           }
 
           if (homeworkData != null && homeworkData is Map<String, dynamic>) {
-             final Map<String, dynamic> mergedData = Map<String, dynamic>.from(homeworkData);
-             
-             // Merge top-level fields (like student_message) if they are siblings
-             response.forEach((key, value) {
-               if (!mergedData.containsKey(key) && 
-                  key != 'homework' && 
-                  key != 'homework_detail' && 
+            final Map<String, dynamic> mergedData = Map<String, dynamic>.from(
+              homeworkData,
+            );
+
+            // Merge top-level fields (like student_message) if they are siblings
+            response.forEach((key, value) {
+              if (!mergedData.containsKey(key) &&
+                  key != 'homework' &&
+                  key != 'homework_detail' &&
                   key != 'homeworklist' &&
                   key != 'data') {
-                 mergedData[key] = value;
-               }
-             });
+                mergedData[key] = value;
+              }
+            });
 
-             // Explicitly check for message keys and force them if present
-             final messageKeys = ['message', 'description', 'student_message', 'student_description', 'note', 'comment', 'student_answer'];
-             for (final key in messageKeys) {
-               if (response.containsKey(key) && response[key] != null && response[key].toString().isNotEmpty) {
-                 mergedData[key] = response[key];
-               }
-             }
-             
-             // Check for common submission keys
-             for (final key in ['student_homework', 'submission', 'student', 'student_submission', 'student_homework_data']) {
-               if (response.containsKey(key)) {
-                 mergedData[key] = response[key];
-               }
-             }
-             
-             homework = Homework.fromJson(mergedData);
+            // Explicitly check for message keys and force them if present
+            final messageKeys = [
+              'message',
+              'description',
+              'student_message',
+              'student_description',
+              'note',
+              'comment',
+              'student_answer',
+            ];
+            for (final key in messageKeys) {
+              if (response.containsKey(key) &&
+                  response[key] != null &&
+                  response[key].toString().isNotEmpty) {
+                mergedData[key] = response[key];
+              }
+            }
+
+            // Check for common submission keys
+            for (final key in [
+              'student_homework',
+              'submission',
+              'student',
+              'student_submission',
+              'student_homework_data',
+            ]) {
+              if (response.containsKey(key)) {
+                mergedData[key] = response[key];
+              }
+            }
+
+            homework = Homework.fromJson(mergedData);
           }
-        } else {
-        }
+        } else {}
       } catch (e) {
         // Hide loading indicator on error
         if (mounted) Navigator.pop(context);
@@ -1014,7 +1119,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
     // Refresh homework list if submission was successful
     if (result == true) {
-      
       // CRITICAL: Switch to "submitted" tab to see the submitted homework
       if (mounted) {
         setState(() {
@@ -1022,13 +1126,13 @@ class _HomeworkPageState extends State<HomeworkPage> {
           selectedFilter = 'All'; // Reset filter
         });
       }
-      
+
       // Wait a moment for server to process the submission
       await Future.delayed(const Duration(milliseconds: 500));
-      
+
       // Reload from API to get the updated status, date, message, and file path (server-side)
       await loadHomework();
-      
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -1040,7 +1144,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
       }
     }
   }
-
 
   // Apply local filter to homework list (JavaScript-like instant filtering)
   List<Homework> _applyLocalFilter(List<Homework> homeworkList, String filter) {
@@ -1071,8 +1174,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
     // CRITICAL: Always filter from originalHomeworkList (the complete, unfiltered dataset)
     // This ensures the dropdown filter works correctly even after search or other operations
     // that may have modified homeworkList
-    
-    
+
     // If originalHomeworkList is empty, we need to reload from API
     // This should not happen in normal operation, but we handle it gracefully
     if (originalHomeworkList.isEmpty) {
@@ -1083,17 +1185,15 @@ class _HomeworkPageState extends State<HomeworkPage> {
     // ALWAYS filter from originalHomeworkList - never from homeworkList
     // This ensures we're filtering from the complete dataset, not from already-filtered results
     final filtered = _applyLocalFilter(originalHomeworkList, selectedFilter);
-    
+
     setState(() {
       homeworkList = filtered;
       // CRITICAL: Never modify originalHomeworkList here - it's the immutable source of truth
       // originalHomeworkList should only be modified in loadHomework()
     });
-    
-    
+
     // Verify we're filtering from the correct source
-    if (filtered.length > originalHomeworkList.length) {
-    }
+    if (filtered.length > originalHomeworkList.length) {}
   }
 
   String _cleanHtmlText(String htmlText) {
@@ -1107,7 +1207,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
         .replaceAll('&quot;', '"')
         .trim();
   }
-
 }
 
 // Upload Homework Page
@@ -1158,102 +1257,128 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
       existingSubmissionFileName = parts.isNotEmpty ? parts.last : raw;
     }
     _hydrateExistingSubmission();
-    
+
     // Always fetch detailed homework by ID for potential resubmission as per user request
     // This ensures we get the latest message and attachment from the server
     _fetchDetailedHomework();
   }
 
   Future<void> _fetchDetailedHomework() async {
-    final homeworkIdToFetch = widget.homework.homeworkId.isNotEmpty 
-        ? widget.homework.homeworkId 
-        : widget.homework.id;
-        
+    final homeworkIdToFetch =
+        widget.homework.homeworkId.isNotEmpty
+            ? widget.homework.homeworkId
+            : widget.homework.id;
+
     if (homeworkIdToFetch.isEmpty) return;
 
     try {
       final response = await ApiService.getHomeworkById(homeworkIdToFetch);
-      
+
       final dynamic status = response['status'] ?? response['success'];
       final bool isSuccess = status == 1 || status == '1' || status == true;
-      final bool isHomeworkResponse = response.containsKey('homework') || 
-                                      response.containsKey('homework_detail') || 
-                                      response.containsKey('homeworklist') ||
-                                      response.containsKey('subject_name');
+      final bool isHomeworkResponse =
+          response.containsKey('homework') ||
+          response.containsKey('homework_detail') ||
+          response.containsKey('homeworklist') ||
+          response.containsKey('subject_name');
 
       if (isSuccess || isHomeworkResponse) {
-        var homeworkData = response['homework'] ?? 
-                           response['homework_detail'] ?? 
-                           response['homeworklist'] ?? 
-                           response['data'];
+        var homeworkData =
+            response['homework'] ??
+            response['homework_detail'] ??
+            response['homeworklist'] ??
+            response['data'];
         if (homeworkData == null && response.containsKey('subject_name')) {
           homeworkData = response;
         }
-        
-        if (homeworkData != null && homeworkData is Map<String, dynamic>) {
-           final Map<String, dynamic> mergedData = Map<String, dynamic>.from(homeworkData);
-           
-           response.forEach((key, value) {
-             if (!mergedData.containsKey(key) && 
-                 key != 'homework' && 
-                 key != 'homework_detail' && 
-                 key != 'homeworklist' && 
-                 key != 'data') {
-               mergedData[key] = value;
-             }
-           });
 
-           final messageKeys = ['message', 'student_message', 'student_description', 'note', 'comment', 'student_answer'];
-           for (final key in messageKeys) {
-             if (response.containsKey(key) && response[key] != null && response[key].toString().isNotEmpty) {
-               mergedData[key] = response[key];
-             }
-           }
-           
-           for (final key in ['student_homework', 'submission', 'student', 'student_submission', 'student_homework_data']) {
-             if (response.containsKey(key)) {
-               mergedData[key] = response[key];
-             }
-           }
-           
-           final updatedHomework = Homework.fromJson(mergedData);
-           
-           if (mounted) {
-             setState(() {
-                final newMsg = updatedHomework.studentDescription;
-                final lowerMsg = newMsg.toLowerCase();
-                const invalidMsgs = {'success', '1', 'true', 'ok', 'null'};
-                
-                if (newMsg.isNotEmpty && !invalidMsgs.contains(lowerMsg)) {
-                  messageController.text = newMsg;
-                } else {
-                  // Fallback to top-level keys if nested mapping failed
-                  for (final key in [
-                    'student_message', 'message', 'student_description', 
-                    'student_note', 'comment', 'student_answer', 'msg'
-                  ]) {
-                    final val = response[key]?.toString() ?? '';
-                    final lowerVal = val.toLowerCase();
-                    if (val.isNotEmpty && !invalidMsgs.contains(lowerVal)) {
-                       messageController.text = val;
-                       break;
-                    }
+        if (homeworkData != null && homeworkData is Map<String, dynamic>) {
+          final Map<String, dynamic> mergedData = Map<String, dynamic>.from(
+            homeworkData,
+          );
+
+          response.forEach((key, value) {
+            if (!mergedData.containsKey(key) &&
+                key != 'homework' &&
+                key != 'homework_detail' &&
+                key != 'homeworklist' &&
+                key != 'data') {
+              mergedData[key] = value;
+            }
+          });
+
+          final messageKeys = [
+            'message',
+            'student_message',
+            'student_description',
+            'note',
+            'comment',
+            'student_answer',
+          ];
+          for (final key in messageKeys) {
+            if (response.containsKey(key) &&
+                response[key] != null &&
+                response[key].toString().isNotEmpty) {
+              mergedData[key] = response[key];
+            }
+          }
+
+          for (final key in [
+            'student_homework',
+            'submission',
+            'student',
+            'student_submission',
+            'student_homework_data',
+          ]) {
+            if (response.containsKey(key)) {
+              mergedData[key] = response[key];
+            }
+          }
+
+          final updatedHomework = Homework.fromJson(mergedData);
+
+          if (mounted) {
+            setState(() {
+              final newMsg = updatedHomework.studentDescription;
+              final lowerMsg = newMsg.toLowerCase();
+              const invalidMsgs = {'success', '1', 'true', 'ok', 'null'};
+
+              if (newMsg.isNotEmpty && !invalidMsgs.contains(lowerMsg)) {
+                messageController.text = newMsg;
+              } else {
+                // Fallback to top-level keys if nested mapping failed
+                for (final key in [
+                  'student_message',
+                  'message',
+                  'student_description',
+                  'student_note',
+                  'comment',
+                  'student_answer',
+                  'msg',
+                ]) {
+                  final val = response[key]?.toString() ?? '';
+                  final lowerVal = val.toLowerCase();
+                  if (val.isNotEmpty && !invalidMsgs.contains(lowerVal)) {
+                    messageController.text = val;
+                    break;
                   }
                 }
-               
-               if (updatedHomework.studentLogo.isNotEmpty && !hasExistingSubmission) {
-                 hasExistingSubmission = true;
-                 final raw = updatedHomework.studentLogo;
-                 final parts = raw.split('/');
-                 existingSubmissionFileName = parts.isNotEmpty ? parts.last : raw;
-                 _hydrateExistingSubmission();
-               }
-             });
-           }
+              }
+
+              if (updatedHomework.studentLogo.isNotEmpty &&
+                  !hasExistingSubmission) {
+                hasExistingSubmission = true;
+                final raw = updatedHomework.studentLogo;
+                final parts = raw.split('/');
+                existingSubmissionFileName =
+                    parts.isNotEmpty ? parts.last : raw;
+                _hydrateExistingSubmission();
+              }
+            });
+          }
         }
       }
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<void> _loadColors() async {
@@ -1274,8 +1399,7 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
       } else if (hexColor.length == 8) {
         return Color(int.parse('0x$hexColor'));
       }
-    } catch (e) {
-    }
+    } catch (e) {}
     return null;
   }
 
@@ -1340,7 +1464,6 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
     }
   }
 
-
   @override
   void dispose() {
     messageController.dispose();
@@ -1353,7 +1476,8 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         title: const TranslatedText('Upload Homework'),
-        backgroundColor: Provider.of<AppConfigProvider>(context).primaryColorObj,
+        backgroundColor:
+            Provider.of<AppConfigProvider>(context).primaryColorObj,
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
@@ -1395,23 +1519,31 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                                 onLongPress: () {
                                   showDialog(
                                     context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: const TranslatedText('Debug Info'),
-                                      content: SingleChildScrollView(
-                                        child: Text(
-                                          'JSON Data:\n${const JsonEncoder.withIndent('  ').convert(widget.homework.toJson())}\n\n'
-                                          'Student Description: ${widget.homework.studentDescription}\n'
-                                          'Status: ${widget.homework.status}',
-                                          style: const TextStyle(fontSize: 10),
+                                    builder:
+                                        (context) => AlertDialog(
+                                          title: const TranslatedText(
+                                            'Debug Info',
+                                          ),
+                                          content: SingleChildScrollView(
+                                            child: Text(
+                                              'JSON Data:\n${const JsonEncoder.withIndent('  ').convert(widget.homework.toJson())}\n\n'
+                                              'Student Description: ${widget.homework.studentDescription}\n'
+                                              'Status: ${widget.homework.status}',
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed:
+                                                  () => Navigator.pop(context),
+                                              child: const TranslatedText(
+                                                'Close',
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(context),
-                                          child: const TranslatedText('Close'),
-                                        ),
-                                      ],
-                                    ),
                                   );
                                 },
                                 child: const TranslatedText(
@@ -1439,7 +1571,9 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: Provider.of<AppConfigProvider>(context).secondaryColorObj.withOpacity(0.1),
+                            color: Provider.of<AppConfigProvider>(
+                              context,
+                            ).secondaryColorObj.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Image.asset(
@@ -1453,7 +1587,6 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                     ),
                     const SizedBox(height: 30),
 
-                    
                     const SizedBox(height: 10),
 
                     // Message input
@@ -1478,7 +1611,10 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                           borderSide: BorderSide(
-                            color: Provider.of<AppConfigProvider>(context).primaryColorObj,
+                            color:
+                                Provider.of<AppConfigProvider>(
+                                  context,
+                                ).primaryColorObj,
                             width: 2,
                           ),
                         ),
@@ -1527,8 +1663,8 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                               color: Colors.grey[600],
                               fontWeight:
                                   hasExistingSubmission && selectedFile == null
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
                             ),
                           ),
                           const SizedBox(height: 15),
@@ -1543,7 +1679,10 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                                     style: TextStyle(fontSize: 13),
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Provider.of<AppConfigProvider>(context).primaryColorObj,
+                                    backgroundColor:
+                                        Provider.of<AppConfigProvider>(
+                                          context,
+                                        ).primaryColorObj,
                                     foregroundColor: Colors.white,
                                     fixedSize: const Size(double.infinity, 48),
                                     padding: const EdgeInsets.symmetric(
@@ -1613,7 +1752,8 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
             child: ElevatedButton(
               onPressed: _submitHomework,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Provider.of<AppConfigProvider>(context).primaryColorObj,
+                backgroundColor:
+                    Provider.of<AppConfigProvider>(context).primaryColorObj,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
@@ -1626,20 +1766,19 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
               ),
             ),
           ),
-          
-
         ],
       ),
     );
   }
 
   Widget _buildPreviousMessage() {
-    final msg = widget.homework.studentDescription.isNotEmpty 
-        ? widget.homework.studentDescription 
-        : messageController.text;
-        
+    final msg =
+        widget.homework.studentDescription.isNotEmpty
+            ? widget.homework.studentDescription
+            : messageController.text;
+
     if (msg.isEmpty) return const SizedBox.shrink();
-    
+
     final invalidMsgs = {'success', '1', 'true', 'ok', 'null'};
     if (invalidMsgs.contains(msg.toLowerCase())) return const SizedBox.shrink();
 
@@ -1693,13 +1832,11 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
           return;
         }
 
-        final sanitized = rawPath.startsWith('/')
-            ? rawPath.substring(1)
-            : rawPath;
+        final sanitized =
+            rawPath.startsWith('/') ? rawPath.substring(1) : rawPath;
         final normalizedBase = baseUrl.endsWith('/') ? baseUrl : '$baseUrl/';
-        final resolved = Uri.parse(
-          normalizedBase,
-        ).resolve(sanitized).toString();
+        final resolved =
+            Uri.parse(normalizedBase).resolve(sanitized).toString();
 
         if (!mounted) return;
         setState(() {
@@ -1744,15 +1881,16 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: looksLikeImage
-              ? Image.network(
-                  existingSubmissionUrl!,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _buildNonImagePreview(),
-                )
-              : _buildNonImagePreview(),
+          child:
+              looksLikeImage
+                  ? Image.network(
+                    existingSubmissionUrl!,
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _buildNonImagePreview(),
+                  )
+                  : _buildNonImagePreview(),
         ),
         const SizedBox(height: 12),
       ],
@@ -1905,14 +2043,16 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
 
       // Use homeworkId (which should be the homework_id from API)
       // If homeworkId is empty, fall back to id
-      final homeworkIdToUse = widget.homework.homeworkId.isNotEmpty 
-          ? widget.homework.homeworkId 
-          : widget.homework.id;
-      
+      final homeworkIdToUse =
+          widget.homework.homeworkId.isNotEmpty
+              ? widget.homework.homeworkId
+              : widget.homework.id;
+
       if (homeworkIdToUse.isEmpty) {
-        throw Exception('Homework ID is missing. Please refresh the homework list.');
+        throw Exception(
+          'Homework ID is missing. Please refresh the homework list.',
+        );
       }
-      
 
       // Submit homework using API
       final result = await ApiService.submitHomework(
@@ -1924,7 +2064,6 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
 
       // Hide loading indicator
       Navigator.pop(context);
-
 
       final dynamic status = result['status'];
       final bool isSuccess = status == 1 || status == '1' || status == true;
@@ -1965,19 +2104,19 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
                 errorMessage;
           }
         }
-        
-        // Check if we have a detailed error object that wasn't formatted
-        if (result['error'] != null && errorMessage == 'Failed to submit homework') {
-           if (result['error'] is Map) {
-             final errorMap = result['error'] as Map;
-             final List<String> parts = [];
-             errorMap.forEach((k, v) => parts.add('$k: $v'));
-             if (parts.isNotEmpty) errorMessage = parts.join('\n');
-           } else {
-             errorMessage = result['error'].toString();
-           }
-        }
 
+        // Check if we have a detailed error object that wasn't formatted
+        if (result['error'] != null &&
+            errorMessage == 'Failed to submit homework') {
+          if (result['error'] is Map) {
+            final errorMap = result['error'] as Map;
+            final List<String> parts = [];
+            errorMap.forEach((k, v) => parts.add('$k: $v'));
+            if (parts.isNotEmpty) errorMessage = parts.join('\n');
+          } else {
+            errorMessage = result['error'].toString();
+          }
+        }
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -2004,7 +2143,6 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
         Navigator.pop(context);
       }
 
-
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2017,4 +2155,3 @@ class _UploadHomeworkPageState extends State<UploadHomeworkPage> {
     }
   }
 }
-

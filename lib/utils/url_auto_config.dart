@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UrlAutoConfig {
@@ -32,8 +32,7 @@ class UrlAutoConfig {
   /// Fetch the school key/domain lookup table and cache it locally.
   static Future<bool> loadDomainMappings() async {
     try {
-      final response = await http
-          .post(Uri.parse(_domainsEndpoint), body: _domainRequestBody)
+      final response = await AppHttpClient.instance.post(Uri.parse(_domainsEndpoint), body: _domainRequestBody)
           .timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {

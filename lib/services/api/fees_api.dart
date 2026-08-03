@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http_parser/http_parser.dart';
 import '../../utils/url_manager.dart';
@@ -37,7 +38,7 @@ class FeesApi {
         'student_id': studentId,
       });
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
         final jsonData = jsonDecode(response.body);
@@ -75,7 +76,7 @@ class FeesApi {
         'student_id': studentId,
       });
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
         final jsonData = jsonDecode(response.body);
@@ -139,7 +140,7 @@ class FeesApi {
         bodyMap['fee_discount_group'] = feeDiscountGroup;
       }
       
-      final response = await http.post(url, headers: headers, body: jsonEncode(bodyMap));
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: jsonEncode(bodyMap));
 
       if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
         final jsonData = jsonDecode(response.body);
@@ -326,8 +327,7 @@ class FeesApi {
       for (final endpoint in endpoints) {
         final url = Uri.parse(endpoint);
         try {
-          final response = await http
-              .post(url, headers: headers, body: body)
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
               .timeout(const Duration(seconds: 30));
 
           
@@ -738,7 +738,7 @@ class FeesApi {
       }
 
       
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final response = await http.Response.fromStream(streamedResponse);
 
       
@@ -840,7 +840,7 @@ class FeesApi {
         final url = Uri.parse(endpoint);
         
         try {
-          final res = await http.post(
+          final res = await AppHttpClient.instance.post(
             url,
             headers: headers,
             body: body,
@@ -1036,7 +1036,7 @@ class FeesApi {
       for (final endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final res = await http.post(
+          final res = await AppHttpClient.instance.post(
             url,
             headers: headers,
             body: body,
@@ -1204,7 +1204,7 @@ class FeesApi {
       for (final endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final res = await http.post(
+          final res = await AppHttpClient.instance.post(
             url,
             headers: headers,
             body: body,
@@ -1295,8 +1295,7 @@ class FeesApi {
       });
 
 
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
@@ -1347,7 +1346,7 @@ class FeesApi {
               headers['Cookie'] = cookie;
             }
             final body = jsonEncode({'student_id': studentId});
-            final res = await http.post(url, headers: headers, body: body).timeout(const Duration(seconds: 15));
+            final res = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(const Duration(seconds: 15));
             if (res.statusCode == 200 && !ResponseValidator.isHtmlResponse(res.body)) {
               return res;
             }

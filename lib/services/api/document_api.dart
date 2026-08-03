@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
@@ -54,7 +55,7 @@ class DocumentApi {
           
           final url = Uri.parse(endpoint);
 
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
           
           
@@ -387,7 +388,7 @@ class DocumentApi {
       
       
 
-      final response = await request.send();
+      final response = await AppHttpClient.instance.send(request);
       final responseBody = await response.stream.bytesToString();
 
       

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:path_provider/path_provider.dart';
 // import 'package:open_file/open_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1251,9 +1252,15 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
 
         http.Response response;
         if (isPost) {
-          response = await http.post(Uri.parse(url), headers: headers);
+          response = await AppHttpClient.instance.post(
+            Uri.parse(url),
+            headers: headers,
+          );
         } else {
-          response = await http.get(Uri.parse(url), headers: headers);
+          response = await AppHttpClient.instance.get(
+            Uri.parse(url),
+            headers: headers,
+          );
         }
 
         if (response.statusCode == 200) {
@@ -1485,6 +1492,8 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
               label: const Text('Watch Intro Video'),
             ),
           ),
+
+          /* Diasble by BE Request 
           if (_isCourseCompleted()) ...[
             const SizedBox(height: 12),
             SizedBox(
@@ -1507,6 +1516,7 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
               ),
             ),
           ],
+        */
         ],
       ),
     );
@@ -1653,7 +1663,10 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
                           !hasAttachmentsFetched &&
                           !isLoadingAttachments)
                         GestureDetector(
-                          onTap: () => _fetchAttachments(item),
+                          // onTap: () => _fetchAttachments(item),
+                          onTap: () {
+                            //Show PDF attachments if available by pdf viewer or download if not available
+                          },
                           child: const Padding(
                             padding: EdgeInsets.only(top: 4),
                             child: Row(
@@ -1878,7 +1891,9 @@ class _CoursePerformancePageState extends State<CoursePerformancePage> {
     final duration = (item['duration'] ?? raw['duration'])?.toString() ?? '';
 
     // 1. Check explicit video flags in type or lesson_type
-    if (type == 'video' || lessonType == 'video' || lessonType == 'video-link') {
+    if (type == 'video' ||
+        lessonType == 'video' ||
+        lessonType == 'video-link') {
       return true;
     }
 

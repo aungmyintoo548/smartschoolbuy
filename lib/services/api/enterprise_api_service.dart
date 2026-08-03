@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -47,11 +48,11 @@ class EnterpriseApiService {
       // Make the request
       http.Response response;
       if (method.toUpperCase() == 'GET') {
-        response = await http.get(url, headers: headers).timeout(
+        response = await AppHttpClient.instance.get(url, headers: headers).timeout(
           Duration(seconds: timeoutSeconds),
         );
       } else {
-        response = await http.post(url, headers: headers, body: jsonEncode(body)).timeout(
+        response = await AppHttpClient.instance.post(url, headers: headers, body: jsonEncode(body)).timeout(
           Duration(seconds: timeoutSeconds),
         );
       }
@@ -465,7 +466,7 @@ class EnterpriseApiService {
       
       
       
-      final response = await request.send();
+      final response = await AppHttpClient.instance.send(request);
       final responseBody = await response.stream.bytesToString();
       
       

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http_parser/http_parser.dart';
 import '../../utils/url_manager.dart';
@@ -66,7 +67,7 @@ class HomeworkApi {
         trials.add(() async {
           try {
             final url = Uri.parse(endpoint);
-            final response = await http.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
+            final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
 
             if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
               final Map<String, dynamic> data = jsonDecode(response.body);
@@ -135,7 +136,7 @@ class HomeworkApi {
       for (String endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
           if (response.statusCode == 200 &&
               !ResponseValidator.isHtmlResponse(response.body)) {
@@ -206,7 +207,7 @@ class HomeworkApi {
           trials.add(() async {
             try {
               final url = Uri.parse(endpoint);
-              final response = await http.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
+              final response = await AppHttpClient.instance.post(url, headers: headers, body: body).timeout(const Duration(seconds: 10));
 
               if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
                 try {
@@ -427,7 +428,7 @@ class HomeworkApi {
         }
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final responseBody = await streamedResponse.stream.bytesToString();
 
       // Check if response is HTML (database error page)

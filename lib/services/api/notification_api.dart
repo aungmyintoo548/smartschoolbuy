@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../config/app_config.dart';
 import '../../utils/dynamic_api_headers.dart';
 
@@ -28,8 +28,7 @@ class NotificationApi {
         'platform': kIsWeb ? 'web' : defaultTargetPlatform.name,
       });
 
-      final response = await http
-          .post(Uri.parse(endpoint), headers: headers, body: payload)
+      final response = await AppHttpClient.instance.post(Uri.parse(endpoint), headers: headers, body: payload)
           .timeout(AppConfig.requestTimeout);
 
       if (response.statusCode != 200) {

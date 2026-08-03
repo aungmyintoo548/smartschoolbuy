@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../config/app_config.dart';
 import '../utils/session_manager.dart';
 import '../utils/url_auto_config.dart';
@@ -317,8 +317,7 @@ class _UrlPageState extends State<UrlPage> {
           final uri = Uri.parse(endpoint);
 
           // Try GET request first (simpler)
-          var response = await http
-              .get(
+          var response = await AppHttpClient.instance.get(
                 uri,
                 headers: {
                   'Content-Type': 'application/json',
@@ -335,8 +334,7 @@ class _UrlPageState extends State<UrlPage> {
 
           // If GET returns 405 (Method Not Allowed), try POST
           if (response.statusCode == 405) {
-            response = await http
-                .post(
+            response = await AppHttpClient.instance.post(
                   uri,
                   headers: {
                     'Content-Type': 'application/json',
@@ -359,7 +357,7 @@ class _UrlPageState extends State<UrlPage> {
       // If all endpoints fail, try a simple ping to the base URL
       try {
         final uri = Uri.parse(url);
-        final response = await http.get(uri).timeout(Duration(seconds: 5));
+        final response = await AppHttpClient.instance.get(uri).timeout(Duration(seconds: 5));
 
         if (response.statusCode >= 200 && response.statusCode < 600) {
           return true;

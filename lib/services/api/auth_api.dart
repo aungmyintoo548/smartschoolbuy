@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../auth_service.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -32,7 +32,7 @@ class AuthApi {
         final testUrl = Uri.parse('$baseUrl/api/webservice/getClassTimetable');
         final testBody = jsonEncode({'student_id': userId});
 
-        final response = await http.post(
+        final response = await AppHttpClient.instance.post(
           testUrl,
           headers: headers,
           body: testBody,
@@ -61,7 +61,7 @@ class AuthApi {
       final url = Uri.parse('$baseUrl/api/webservice/$endpoint');
       final headers = await DynamicApiHeaders.getCompleteHeaders();
 
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         url,
         headers: headers,
         body: jsonEncode(body),
@@ -110,7 +110,7 @@ class AuthApi {
         'usertype': usertype,
       };
 
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         url,
         headers: headers,
         body: jsonEncode(body),

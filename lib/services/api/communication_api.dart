@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http_parser/http_parser.dart';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
@@ -83,7 +84,7 @@ class CommunicationApi {
       
 
       final url = Uri.parse(endpoint);
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -210,7 +211,7 @@ class CommunicationApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -258,7 +259,7 @@ class CommunicationApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -399,7 +400,7 @@ class CommunicationApi {
       
       
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final response = await http.Response.fromStream(streamedResponse);
       final responseBody = response.body;
 
@@ -475,7 +476,7 @@ class CommunicationApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -617,7 +618,7 @@ class CommunicationApi {
       
       
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final responseBody = await streamedResponse.stream.bytesToString();
 
       
@@ -708,7 +709,7 @@ class CommunicationApi {
             
             final url = Uri.parse(endpoint);
 
-            final response = await http.post(url, headers: headers, body: body);
+            final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
             
             
@@ -885,7 +886,7 @@ class CommunicationApi {
           
           
 
-          final streamedResponse = await request.send();
+          final streamedResponse = await AppHttpClient.instance.send(request);
           final response = await http.Response.fromStream(streamedResponse);
 
           

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/dynamic_api_headers.dart';
 import '../../utils/url_manager.dart';
@@ -49,7 +50,7 @@ class PendingTasksApi {
       for (String endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
           
           // Check if response is HTML (error page)
           if (ResponseValidator.isHtmlResponse(response.body)) {
@@ -267,7 +268,7 @@ class PendingTasksApi {
       for (String endpoint in endpoints) {
         try {
           final url = Uri.parse(endpoint);
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
           
           if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
             try {
@@ -371,7 +372,7 @@ class PendingTasksApi {
 
       for (String endpoint in endpoints) {
         try {
-          final response = await http.post(
+          final response = await AppHttpClient.instance.post(
             Uri.parse(endpoint),
             headers: headers,
             body: body,
@@ -490,11 +491,11 @@ class PendingTasksApi {
 
             http.Response response;
             if (variant['type'] == 'json') {
-              response = await http.post(url, headers: variantHeaders, body: jsonEncode(bodyMap));
+              response = await AppHttpClient.instance.post(url, headers: variantHeaders, body: jsonEncode(bodyMap));
             } else {
               // Create form-encoded body string
               final formBody = bodyMap.entries.map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value.toString())}').join('&');
-              response = await http.post(url, headers: variantHeaders, body: formBody);
+              response = await AppHttpClient.instance.post(url, headers: variantHeaders, body: formBody);
             }
             
             if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
@@ -558,7 +559,7 @@ class PendingTasksApi {
         'status': isCompleted ? 'no' : 'yes', 
       });
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
         final data = jsonDecode(response.body);

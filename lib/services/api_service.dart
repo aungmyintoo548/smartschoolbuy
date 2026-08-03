@@ -3,7 +3,7 @@
 
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../utils/url_manager.dart';
@@ -412,8 +412,7 @@ class ApiService {
         formattedUrl = '$formattedUrl/';
       }
 
-      final response = await http
-          .post(
+      final response = await AppHttpClient.instance.post(
             Uri.parse('https://sstrace.qdocs.in/postlic/verifyappjsonv2'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
@@ -530,8 +529,7 @@ class ApiService {
         'addontype': addonType,
       });
 
-      final response = await http
-          .post(
+      final response = await AppHttpClient.instance.post(
             Uri.parse(verificationUrl),
             headers: {'Content-Type': 'text/plain'},
             body: requestBody,
@@ -594,15 +592,13 @@ class ApiService {
       }
 
       // Use POST with empty body as per API spec
-      var response = await http
-          .post(Uri.parse(appConfigUrl), headers: headers, body: jsonEncode({}))
+      var response = await AppHttpClient.instance.post(Uri.parse(appConfigUrl), headers: headers, body: jsonEncode({}))
           .timeout(AppConfig.requestTimeout);
 
       // Fallback: Some older school versions only support GET for /app
       if (response.statusCode != 200) {
         if (kDebugMode) {}
-        response = await http
-            .get(Uri.parse(appConfigUrl), headers: headers)
+        response = await AppHttpClient.instance.get(Uri.parse(appConfigUrl), headers: headers)
             .timeout(AppConfig.requestTimeout);
       }
 
@@ -713,6 +709,100 @@ class ApiService {
     } catch (e) {
       if (kDebugMode) {}
       return {'status': 0, 'message': 'Network error fetching configuration'};
+    }
+  }
+
+  /// Fetch the dynamic school logo URL from the welcome/get_logo endpoint.
+  ///
+  /// Endpoint: https://{selected_domain}/api/welcome/get_logo
+  /// The base URL returned by [AppConfig.getBaseUrl] is the selected domain
+  /// (without a trailing `/api`), so the `/api` segment is added here.
+  ///
+  /// Returns a fully-resolved logo URL, or an empty string on failure.
+  static Future<String> getSchoolLogo() async {
+    try {
+      final baseUrl = await AppConfig.getBaseUrl();
+      if (baseUrl.isEmpty) return '';
+
+      final logoEndpoint = '$baseUrl/api/welcome/get_logo';
+
+      final headers = await DynamicApiHeaders.getCompleteHeaders();
+      final cookie = await _getSessionCookie();
+      if (cookie != null && cookie.isNotEmpty) {
+        headers['Cookie'] = cookie;
+      }
+
+      var response = await AppHttpClient.instance.get(Uri.parse(logoEndpoint), headers: headers)
+          .timeout(AppConfig.requestTimeout);
+
+      // Fallback: some deployments only accept POST for this endpoint
+      if (response.statusCode != 200) {
+        response = await AppHttpClient.instance.post(Uri.parse(logoEndpoint), headers: headers, body: jsonEncode({}))
+            .timeout(AppConfig.requestTimeout);
+      }
+
+      if (response.statusCode != 200) return '';
+
+      final body = response.body.trim();
+      if (body.isEmpty) return '';
+
+      String rawLogo = '';
+      try {
+        final decoded = jsonDecode(body);
+        if (decoded is String) {
+          rawLogo = decoded;
+        } else if (decoded is Map) {
+          final map = Map<String, dynamic>.from(decoded);
+          Map<String, dynamic> source = map;
+          if (map['data'] is Map) {
+            source = Map<String, dynamic>.from(map['data']);
+          }
+          const logoKeys = [
+            'logo',
+            'app_logo',
+            'logo_url',
+            'app_logo_url',
+            'school_logo',
+            'school_logo_url',
+            'image',
+            'url',
+          ];
+          for (final key in logoKeys) {
+            final value = source[key] ?? map[key];
+            if (value != null &&
+                value.toString().trim().isNotEmpty &&
+                value.toString().toLowerCase() != 'null') {
+              rawLogo = value.toString().trim();
+              break;
+            }
+          }
+        }
+      } catch (_) {
+        // Not JSON — treat the raw body as a URL/path string
+        rawLogo = body;
+      }
+
+      if (rawLogo.isEmpty || rawLogo.toLowerCase() == 'null') return '';
+
+      // Already an absolute URL
+      if (rawLogo.startsWith('http')) return rawLogo;
+
+      // Resolve a relative path against the base URL
+      String cleanBase = baseUrl.trim();
+      while (cleanBase.endsWith('/')) {
+        cleanBase = cleanBase.substring(0, cleanBase.length - 1);
+      }
+      String cleanPath = rawLogo.replaceAll('\\', '/').trim();
+      while (cleanPath.startsWith('/')) {
+        cleanPath = cleanPath.substring(1);
+      }
+      if (cleanPath.startsWith('uploads/')) {
+        return '$cleanBase/$cleanPath';
+      }
+      return '$cleanBase/uploads/$cleanPath';
+    } catch (e) {
+      if (kDebugMode) {}
+      return '';
     }
   }
 

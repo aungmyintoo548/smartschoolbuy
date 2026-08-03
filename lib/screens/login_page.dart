@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../utils/url_manager.dart';
@@ -78,6 +79,16 @@ class _LoginPageUIState extends State<LoginPageUI> {
               : schoolLogoValue;
         });
       }
+
+      // Always fetch the latest logo from the dynamic welcome/get_logo endpoint.
+      // Runs in the background and won't clear existing state if it fails.
+      appConfigProvider.refreshLogo().then((_) {
+        if (mounted && appConfigProvider.appLogo.isNotEmpty) {
+          setState(() {
+            schoolLogo = appConfigProvider.appLogo;
+          });
+        }
+      });
 
       // If logo is still empty OR we want to ensure fresh data, trigger a refresh in the provider
       // This happens in background and won't clear existing state if it fails
@@ -164,7 +175,7 @@ class _LoginPageUIState extends State<LoginPageUI> {
         // 
         
         try {
-          final response = await http.post(
+          final response = await AppHttpClient.instance.post(
             Uri.parse(endpoint),
             headers: {
               'Auth-Key': AppConfig.authKey,

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../auth_service.dart';
 import '../../config/app_config.dart';
@@ -43,7 +44,7 @@ class OnlineExamApi {
         'exam_type': examType,
       }); // Match exact API spec: {"student_id":"1","exam_type":"closed"} or {"student_id":"1","exam_type":" "}
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
       
 
       if (response.statusCode == 200) {
@@ -127,7 +128,7 @@ class OnlineExamApi {
 
       final body = jsonEncode(bodyMap);
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -241,7 +242,7 @@ class OnlineExamApi {
         }
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final responseBody = await streamedResponse.stream.bytesToString();
 
       if (streamedResponse.statusCode == 200) {
@@ -297,7 +298,7 @@ class OnlineExamApi {
         'rows': rows,
       }); // Match exact API spec: {"onlineexam_student_id":"10977","student_id":"1","class_id":"1","section_id":"1","rows":[{"onlineexam_student_id":"10977","question_type":"singlechoice","onlineexam_question_id":"2866","select_option":"opt_b"}]}
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         try {
@@ -350,7 +351,7 @@ class OnlineExamApi {
         if (studentId != null) 'student_id': studentId,
       }); // Match exact API spec: {"onlineexam_student_id":"10976","exam_id":"339"}
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -458,7 +459,7 @@ class OnlineExamApi {
                     'exam_id': examId,
                   });
 
-                  final response = await http.post(url, headers: headers, body: body);
+                  final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
                   if (response.statusCode == 200) {
                     final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -626,7 +627,7 @@ class OnlineExamApi {
             'exam_type': examType,
           });
 
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
           if (response.statusCode == 200) {
             final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:path_provider/path_provider.dart';
 // import 'package:open_file/open_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1034,6 +1035,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       future: _resolveVideoUrl(courseDetails ?? widget.course),
       builder: (context, snapshot) {
         final videoUrl = snapshot.data;
+        debugPrint('Resolved video URL: $videoUrl');
         // Even if no video, show the purple header skeleton
 
         return Container(
@@ -2622,9 +2624,15 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
         http.Response response;
         if (isPost) {
-          response = await http.post(Uri.parse(url), headers: headers);
+          response = await AppHttpClient.instance.post(
+            Uri.parse(url),
+            headers: headers,
+          );
         } else {
-          response = await http.get(Uri.parse(url), headers: headers);
+          response = await AppHttpClient.instance.get(
+            Uri.parse(url),
+            headers: headers,
+          );
         }
 
         if (response.statusCode == 200) {

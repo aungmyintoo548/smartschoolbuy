@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../utils/translation_cache.dart';
 
 /// Service for translating text using MyMemory Translation API
@@ -73,8 +73,7 @@ class TranslationService {
 
       
       
-      final response = await http
-          .get(url)
+      final response = await AppHttpClient.instance.get(url)
           .timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {

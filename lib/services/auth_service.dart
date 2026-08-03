@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../utils/url_manager.dart';
@@ -243,7 +243,7 @@ class AuthService {
 
       // Test base URL connectivity
       try {
-        final baseResponse = await http.get(Uri.parse(baseUrl));
+        final baseResponse = await AppHttpClient.instance.get(Uri.parse(baseUrl));
         
       } catch (e) {
         
@@ -251,7 +251,7 @@ class AuthService {
 
       // Test API URL connectivity
       try {
-        final apiResponse = await http.get(Uri.parse(apiUrl));
+        final apiResponse = await AppHttpClient.instance.get(Uri.parse(apiUrl));
         
       } catch (e) {
         
@@ -261,7 +261,7 @@ class AuthService {
       try {
         final appConfigUrl = '$baseUrl/${AppConfig.appConfigEndpoint}';
         
-        final appResponse = await http.get(Uri.parse(appConfigUrl));
+        final appResponse = await AppHttpClient.instance.get(Uri.parse(appConfigUrl));
         
         if (ResponseValidator.isHtmlResponse(appResponse.body)) {
           
@@ -283,7 +283,7 @@ class AuthService {
 
       for (final endpoint in testEndpoints) {
         try {
-          final response = await http.get(Uri.parse(endpoint));
+          final response = await AppHttpClient.instance.get(Uri.parse(endpoint));
           
           if (ResponseValidator.isHtmlResponse(response.body)) {
             
@@ -328,7 +328,7 @@ class AuthService {
       // Generate or get device token
       final deviceToken = await AppConfig.getDeviceToken();
       
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse(loginEndpoint),
         headers: getBaseHeaders(),
         body: jsonEncode({
@@ -354,7 +354,7 @@ class AuthService {
 
         try {
           // Use the same device token for alternative endpoint
-          final altResponse = await http.post(
+          final altResponse = await AppHttpClient.instance.post(
             Uri.parse(altEndpoint),
             headers: getBaseHeaders(),
             body: jsonEncode({
@@ -784,7 +784,7 @@ class AuthService {
 
       final apiUrl = await UrlManager.getApiUrl();
 
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse('$apiUrl/auth/validate'),
         headers: await getAuthHeaders(),
       );

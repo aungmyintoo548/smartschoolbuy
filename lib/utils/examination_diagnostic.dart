@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../services/auth_service.dart';
 import '../utils/url_manager.dart';
 import '../utils/dynamic_api_headers.dart';
@@ -36,7 +36,7 @@ class ExaminationDiagnostic {
       
       
       
-      final response = await http.post(
+      final response = await AppHttpClient.instance.post(
         Uri.parse(endpoint),
         headers: headers,
         body: requestBody,

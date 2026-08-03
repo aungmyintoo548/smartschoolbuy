@@ -5,7 +5,7 @@ import '../../../providers/app_config_provider.dart';
 import '../../../services/api/fees_api.dart';
 import '../../../services/auth_service.dart';
 import '../../../utils/dynamic_api_headers.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../fee_logic.dart';
 import '../../payment_webview_page.dart';
 import '../../../models/fee_model.dart';
@@ -615,7 +615,7 @@ class _MultiFeePaymentDialogState extends State<MultiFeePaymentDialog> {
                   
                   // Consume redirect manually to handle cookie/auth loss?
                   // Or just use http.get and hope. logging body now.
-                  final httpRes = await http.get(Uri.parse(finalizeUrl), headers: headers);
+                  final httpRes = await AppHttpClient.instance.get(Uri.parse(finalizeUrl), headers: headers);
                   
                   
               } catch (e) {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -18,8 +19,7 @@ class CourseApi {
       final headers = await DynamicApiHeaders.getCompleteHeaders();
       final body = jsonEncode({'student_id': studentId});
 
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(
             const Duration(seconds: 30),
             onTimeout: () {
@@ -76,7 +76,7 @@ class CourseApi {
           'student_id': studentId,
         });
 
-        final response = await http.post(url, headers: headers, body: body);
+        final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
         if (response.statusCode == 200) {
           final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -115,7 +115,7 @@ class CourseApi {
       final body = jsonEncode({'course_id': courseId});
       
       final curl = ResponseValidator.logAsCurl(url.toString(), headers, body);
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -170,7 +170,7 @@ class CourseApi {
         });
 
         final curl = ResponseValidator.logAsCurl(url.toString(), headers, body);
-        final response = await http.post(url, headers: headers, body: body);
+        final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
         if (response.statusCode == 200) {
           final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -280,7 +280,7 @@ class CourseApi {
             //  // Reduce log noise
             ResponseValidator.logAsCurl(url.toString(), headers, body);
 
-            final response = await http.post(url, headers: headers, body: body);
+            final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
             if (response.statusCode == 200) {
               try {
@@ -377,7 +377,7 @@ class CourseApi {
             //  // Reduce log noise
             ResponseValidator.logAsCurl(url.toString(), headers, body);
 
-            final response = await http.post(url, headers: headers, body: body);
+            final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
             if (response.statusCode == 200) {
               try {
@@ -413,7 +413,7 @@ class CourseApi {
         'lesson_quiz_id': quizId, // Alias for backend compatibility
       });
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         // Use global ResponseValidator to clean and parse
@@ -471,7 +471,7 @@ class CourseApi {
       final url = Uri.parse(await AppConfig.getApiEndpoint('get_lessonattachments_by_lessonid'));
       final headers = await DynamicApiHeaders.getCompleteHeaders();
       final body = jsonEncode({'lesson_id': lessonId});
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         final cleanedBody = ResponseValidator.cleanJsonResponse(response.body);
@@ -525,7 +525,7 @@ class CourseApi {
         request.files.add(await http.MultipartFile.fromPath('file', filePath));
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await AppHttpClient.instance.send(request);
       final responseBody = await streamedResponse.stream.bytesToString();
 
       if (streamedResponse.statusCode == 200) {
@@ -568,7 +568,7 @@ class CourseApi {
       // Use minimal headers for this specific call to match the working cURL exactly
       final headers = await DynamicApiHeaders.getCompleteHeaders();
 
-      final response = await http.post(url, headers: headers, body: '');
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: '');
 
       if (response.statusCode == 200) {
         final contentType = response.headers['content-type']?.toLowerCase() ?? '';
@@ -607,7 +607,7 @@ class CourseApi {
 
       final headers = await DynamicApiHeaders.getCompleteHeaders();
 
-      final response = await http.post(url, headers: headers);
+      final response = await AppHttpClient.instance.post(url, headers: headers);
 
       if (response.statusCode == 200) {
         try {

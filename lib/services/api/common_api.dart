@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/response_validator.dart';
@@ -37,7 +37,7 @@ class CommonApi {
           final url = Uri.parse(endpoint);
           final headers = await DynamicApiHeaders.getCompleteHeaders();
           
-          final response = await http.post(url, headers: headers, body: jsonEncode({}));
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: jsonEncode({}));
           
           if (response.statusCode == 200) {
             return {
@@ -133,7 +133,7 @@ class CommonApi {
           try {
             final url = Uri.parse(endpoint);
 
-            final response = await http.post(url, headers: headers, body: body);
+            final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
             if (response.statusCode == 200 && !ResponseValidator.isHtmlResponse(response.body)) {
               

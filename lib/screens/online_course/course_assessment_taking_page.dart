@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import '../../services/auth_service.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -117,7 +117,7 @@ class _CourseAssessmentTakingPageState extends State<CourseAssessmentTakingPage>
       
       debugCurl = "curl -X POST \"$url\" -H \"Content-Type: application/json\" ... -d '$body'";
       
-      var response = await http.post(url, headers: headers, body: body);
+      var response = await AppHttpClient.instance.post(url, headers: headers, body: body);
       debugResponse = response.body;
 
       if (response.statusCode == 200) {

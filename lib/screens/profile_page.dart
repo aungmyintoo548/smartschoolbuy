@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:barcode_widget/barcode_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -843,7 +843,7 @@ class _ProfilePageState extends State<ProfilePage> with SingleTickerProviderStat
       if (student?.image != null && student!.image!.isNotEmpty) {
         try {
           final imageUrl = await ApiService.getImageUrl(student!.image!);
-          final response = await http.get(Uri.parse(imageUrl));
+          final response = await AppHttpClient.instance.get(Uri.parse(imageUrl));
           if (response.statusCode == 200) {
             studentImage = pw.MemoryImage(response.bodyBytes);
           }

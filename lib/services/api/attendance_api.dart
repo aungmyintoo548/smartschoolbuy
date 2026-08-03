@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/url_manager.dart';
 import '../../utils/dynamic_api_headers.dart';
@@ -87,7 +87,7 @@ class AttendanceApi {
         String label,
       ) async {
         final bodyStr = jsonEncode(bodyMap);
-        final res = await http.post(url, headers: headers, body: bodyStr);
+        final res = await AppHttpClient.instance.post(url, headers: headers, body: bodyStr);
 
         if (res.statusCode != 200 || res.body.contains('<!DOCTYPE html>')) {
           return {'status': 0};

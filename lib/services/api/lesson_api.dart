@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../auth_service.dart';
 import '../../utils/url_manager.dart';
@@ -41,7 +42,7 @@ class LessonApi {
       
 
       final url = Uri.parse(endpoint);
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -126,7 +127,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -241,7 +242,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -342,7 +343,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       
@@ -446,7 +447,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 20));
 
       
@@ -535,7 +536,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
       
 
       if (response.statusCode == 200) {
@@ -613,8 +614,7 @@ class LessonApi {
       
       
 
-      final response = await http
-          .post(url, headers: headers, body: body)
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body)
           .timeout(const Duration(seconds: 30));
 
       
@@ -854,8 +854,7 @@ class LessonApi {
 
           http.Response? response;
           try {
-            response = await http
-                .post(url, headers: requestHeaders, body: payload['body'])
+            response = await AppHttpClient.instance.post(url, headers: requestHeaders, body: payload['body'])
                 .timeout(const Duration(seconds: 30));
           } catch (networkError) {
             
@@ -961,7 +960,7 @@ class LessonApi {
       
       
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       
       

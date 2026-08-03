@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:smartschool/services/http/app_http_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/dynamic_api_headers.dart';
 import '../../utils/url_manager.dart';
@@ -91,7 +91,7 @@ class StudentBehaviourApi {
           final url = Uri.parse(endpoint);
 
           // Ensure body is sent as UTF-8 JSON string (exactly as curl does)
-          final response = await http.post(
+          final response = await AppHttpClient.instance.post(
             url,
             headers: headers,
             body: body,
@@ -365,7 +365,7 @@ class StudentBehaviourApi {
         try {
           final url = Uri.parse(endpoint);
 
-          final response = await http.post(url, headers: headers, body: body);
+          final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
           if (response.statusCode == 200 &&
               !ResponseValidator.isHtmlResponse(response.body)) {
@@ -484,7 +484,7 @@ class StudentBehaviourApi {
         'student_id': studentId, // Dynamic from AuthService
       });
 
-      final response = await http.post(url, headers: headers, body: body);
+      final response = await AppHttpClient.instance.post(url, headers: headers, body: body);
 
       if (response.statusCode == 200) {
         try {
@@ -574,7 +574,7 @@ class StudentBehaviourApi {
 
       for (final endpoint in endpoints) {
         try {
-          final response = await http.post(
+          final response = await AppHttpClient.instance.post(
             Uri.parse(endpoint),
             headers: headers,
             body: body,

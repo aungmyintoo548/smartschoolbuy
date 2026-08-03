@@ -45,23 +45,16 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
         final response = await ApiService.getCourseList(studentId);
 
         // Debug information
-        
-        
 
         // Check different possible keys for course data
         List<Map<String, dynamic>> rawCourses = [];
         if (response['courselist'] != null) {
           rawCourses = List<Map<String, dynamic>>.from(response['courselist']);
-          
         } else if (response['course_list'] != null) {
           rawCourses = List<Map<String, dynamic>>.from(response['course_list']);
-          
         } else if (response['courses'] != null) {
           rawCourses = List<Map<String, dynamic>>.from(response['courses']);
-          
         }
-
-        
 
         // Map API data to expected format
         List<Map<String, dynamic>> mappedCourses = [];
@@ -74,8 +67,6 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
           courses = mappedCourses;
           isLoading = false;
         });
-
-        
       }).timeout(
         const Duration(seconds: 45),
         onTimeout: () {
@@ -83,13 +74,12 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
         },
       );
     } on TimeoutException {
-      
       setState(() {
         isLoading = false;
-        error = 'Loading timed out. Please check your connection and try again.';
+        error =
+            'Loading timed out. Please check your connection and try again.';
       });
     } catch (e) {
-      
       setState(() {
         isLoading = false;
         error = e.toString();
@@ -117,7 +107,6 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       // Format as DD/MM/YYYY (remove time)
       return DateFormat('dd/MM/yyyy').format(parsedDate);
     } catch (e) {
-      
       // Return original if parsing fails
       return dateString.split(' ')[0]; // At least remove time if present
     }
@@ -165,14 +154,12 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
 
     // Get processed image URLs in parallel for better performance
     final imageResults = await Future.wait([
-      ApiImageManager.getInstructorImageUrl(
-        apiCourse['image']?.toString(),
-      ),
+      ApiImageManager.getInstructorImageUrl(apiCourse['image']?.toString()),
       ApiImageManager.getCourseThumbnailUrl(
         apiCourse['course_thumbnail']?.toString(),
       ),
     ]);
-    
+
     final instructorImageUrl = imageResults[0];
     final courseThumbnailUrl = imageResults[1];
 
@@ -208,10 +195,12 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       'total_duration': apiCourse['total_hour_count']?.toString(),
       'original_price': originalPrice.toStringAsFixed(2),
       'discounted_price': discountedPrice.toStringAsFixed(2),
-      'rating_count': apiCourse['totalcourserating']?.toString() ?? 
-                      apiCourse['total_rating']?.toString() ?? 
-                      apiCourse['rating_count']?.toString() ?? 
-                      apiCourse['reviews_count']?.toString() ?? '0',
+      'rating_count':
+          apiCourse['totalcourserating']?.toString() ??
+          apiCourse['total_rating']?.toString() ??
+          apiCourse['rating_count']?.toString() ??
+          apiCourse['reviews_count']?.toString() ??
+          '0',
       'rating': apiCourse['courserating']?.toString() ?? '0.0',
       'course_thumbnail': courseThumbnailUrl,
       'course_url': apiCourse['course_url']?.toString() ?? '',
@@ -223,7 +212,9 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       'purchase_status': apiCourse['purchase_status'],
       'status': apiCourse['status'],
       'free_course': apiCourse['free_course'],
-      'is_free': apiCourse['is_free'] ?? (apiCourse['free_course'] == '1' || apiCourse['free_course'] == 1),
+      'is_free':
+          apiCourse['is_free'] ??
+          (apiCourse['free_course'] == '1' || apiCourse['free_course'] == 1),
       'price': apiCourse['price'],
       'discount': apiCourse['discount'],
       // Certificate fields - ensure they are passed to detail/performance pages
@@ -298,7 +289,6 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
                     height: 80,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
-                      
                       return Container(
                         width: 80,
                         height: 80,
@@ -421,7 +411,9 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
             snapshot.hasData &&
             snapshot.data!.isNotEmpty &&
             snapshot.data != 'null';
-
+        debugPrint(
+          'Course Thumbnail URL: ${snapshot.data}, hasThumbnail: $hasThumbnail',
+        );
         return Container(
           height: 200,
           decoration: BoxDecoration(
@@ -430,17 +422,16 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
               topRight: Radius.circular(12),
             ),
             // Use API thumbnail if available, otherwise use default background
-            image: hasThumbnail
-                ? DecorationImage(
-                    image: NetworkImage(snapshot.data!),
-                    fit: BoxFit.cover,
-                    onError: (exception, stackTrace) {
-                      
-                      
-                      // Fallback to default background on error
-                    },
-                  )
-                : null,
+            image:
+                hasThumbnail
+                    ? DecorationImage(
+                      image: NetworkImage(snapshot.data!),
+                      fit: BoxFit.cover,
+                      onError: (exception, stackTrace) {
+                        // Fallback to default background on error
+                      },
+                    )
+                    : null,
             color: hasThumbnail ? null : Colors.grey[100],
           ),
           child: Stack(
@@ -483,16 +474,18 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
                           return CircleAvatar(
                             radius: 18, // Slightly smaller to fit better
                             backgroundColor: Colors.white,
-                            backgroundImage: hasInstructorImage
-                                ? NetworkImage(instructorSnapshot.data!)
-                                : null,
-                            child: !hasInstructorImage
-                                ? const Icon(
-                                    Icons.person,
-                                    color: Colors.grey,
-                                    size: 20,
-                                  )
-                                : null,
+                            backgroundImage:
+                                hasInstructorImage
+                                    ? NetworkImage(instructorSnapshot.data!)
+                                    : null,
+                            child:
+                                !hasInstructorImage
+                                    ? const Icon(
+                                      Icons.person,
+                                      color: Colors.grey,
+                                      size: 20,
+                                    )
+                                    : null,
                           );
                         },
                       ),
@@ -552,8 +545,7 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       return const SizedBox.shrink();
     }
 
-    final rating =
-        double.tryParse(course['rating']?.toString() ?? '0') ?? 0.0;
+    final rating = double.tryParse(course['rating']?.toString() ?? '0') ?? 0.0;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -589,17 +581,29 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
                 Icons.play_arrow,
                 'Lesson ${course['lesson_count']?.toString() ?? '2'}',
               ),
-              if (Provider.of<AppConfigProvider>(context, listen: false).isQuizEnabled && course['quiz_count'] != null && course['quiz_count'] != '0' && course['quiz_count'] != 'null')
-                _buildInfoItem(
-                  Icons.quiz,
-                  'Quiz ${course['quiz_count']}',
-                ),
-              if (Provider.of<AppConfigProvider>(context, listen: false).isExamEnabled && course['exam_count'] != null && course['exam_count'] != '0' && course['exam_count'] != 'null')
-                _buildInfoItem(
-                  Icons.wifi,
-                  'Exam ${course['exam_count']}',
-                ),
-              if (Provider.of<AppConfigProvider>(context, listen: false).isAssignmentEnabled && course['assignment_count'] != null && course['assignment_count'] != '0' && course['assignment_count'] != 'null')
+              if (Provider.of<AppConfigProvider>(
+                    context,
+                    listen: false,
+                  ).isQuizEnabled &&
+                  course['quiz_count'] != null &&
+                  course['quiz_count'] != '0' &&
+                  course['quiz_count'] != 'null')
+                _buildInfoItem(Icons.quiz, 'Quiz ${course['quiz_count']}'),
+              if (Provider.of<AppConfigProvider>(
+                    context,
+                    listen: false,
+                  ).isExamEnabled &&
+                  course['exam_count'] != null &&
+                  course['exam_count'] != '0' &&
+                  course['exam_count'] != 'null')
+                _buildInfoItem(Icons.wifi, 'Exam ${course['exam_count']}'),
+              if (Provider.of<AppConfigProvider>(
+                    context,
+                    listen: false,
+                  ).isAssignmentEnabled &&
+                  course['assignment_count'] != null &&
+                  course['assignment_count'] != '0' &&
+                  course['assignment_count'] != 'null')
                 _buildInfoItem(
                   Icons.assignment,
                   'Assignment ${course['assignment_count']}',
@@ -625,8 +629,11 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
             children: [
               Builder(
                 builder: (context) {
-                  final appConfigProvider = Provider.of<AppConfigProvider>(context);
-                  final currencySymbol = appConfigProvider.selectedCurrencySymbol;
+                  final appConfigProvider = Provider.of<AppConfigProvider>(
+                    context,
+                  );
+                  final currencySymbol =
+                      appConfigProvider.selectedCurrencySymbol;
 
                   double parsePrice(dynamic value) {
                     if (value == null) return 0.0;
@@ -635,11 +642,15 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
 
                   final rawDiscounted = parsePrice(course['discounted_price']);
                   final rawOriginal = parsePrice(course['original_price']);
-                  
-                  final discounted = appConfigProvider.convertAmount(rawDiscounted);
+
+                  final discounted = appConfigProvider.convertAmount(
+                    rawDiscounted,
+                  );
                   final original = appConfigProvider.convertAmount(rawOriginal);
-                  
-                  final isFree = rawDiscounted <= 0.0; // Check original base price for free status logic
+
+                  final isFree =
+                      rawDiscounted <=
+                      0.0; // Check original base price for free status logic
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,21 +819,28 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: TranslatedText('Unable to determine your student profile. Please re-login.'),
+            content: TranslatedText(
+              'Unable to determine your student profile. Please re-login.',
+            ),
           ),
         );
       }
       return;
     }
 
-    final courseId = course['id']?.toString() ??
+    final courseId =
+        course['id']?.toString() ??
         course['course_id']?.toString() ??
         course['courseId']?.toString() ??
         '';
     if (courseId.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: TranslatedText('Course ID missing. Unable to open payment.')),
+          const SnackBar(
+            content: TranslatedText(
+              'Course ID missing. Unable to open payment.',
+            ),
+          ),
         );
       }
       return;
@@ -842,36 +860,42 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       return;
     }
 
-    final cleanBaseUrl = baseUrl.endsWith('/')
-        ? baseUrl.substring(0, baseUrl.length - 1)
-        : baseUrl;
-    final appConfigProvider = Provider.of<AppConfigProvider>(context, listen: false);
-    final currencyCode = appConfigProvider.selectedCurrencyLabel; 
-    
+    final cleanBaseUrl =
+        baseUrl.endsWith('/')
+            ? baseUrl.substring(0, baseUrl.length - 1)
+            : baseUrl;
+    final appConfigProvider = Provider.of<AppConfigProvider>(
+      context,
+      listen: false,
+    );
+    final currencyCode = appConfigProvider.selectedCurrencyLabel;
+
     // Resolve final price for payment
-    final basePrice = double.tryParse(course['price']?.toString() ?? '0') ?? 0.0;
-    final discountedPrice = double.tryParse(course['discounted_price']?.toString() ?? '0') ?? 0.0;
+    final basePrice =
+        double.tryParse(course['price']?.toString() ?? '0') ?? 0.0;
+    final discountedPrice =
+        double.tryParse(course['discounted_price']?.toString() ?? '0') ?? 0.0;
     final finalPrice = discountedPrice > 0 ? discountedPrice : basePrice;
-    
+
     // CRITICAL: Convert the price to the selected currency
     final convertedAmount = appConfigProvider.convertAmount(finalPrice);
     final amountStr = convertedAmount.toStringAsFixed(2);
-    
+
     // Construct the payment URL with query parameters
     String paymentUrl =
         '$cleanBaseUrl/api/course_payment/course_payment/payment/$courseId/$studentId';
-        
+
     final List<String> queryParams = [];
     if (currencyCode.isNotEmpty) {
       queryParams.add('currency=$currencyCode');
     }
     queryParams.add('amount=$amountStr');
     queryParams.add('total=$amountStr');
-    
+
     if (queryParams.isNotEmpty) {
       paymentUrl += '?${queryParams.join('&')}';
     }
-            
+
     final encodedUrl = Uri.encodeFull(paymentUrl);
 
     if (mounted) {
@@ -887,10 +911,9 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       final result = await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PaymentWebViewPage(
-            url: encodedUrl,
-            title: 'Course Payment',
-          ),
+          builder:
+              (context) =>
+                  PaymentWebViewPage(url: encodedUrl, title: 'Course Payment'),
         ),
       );
 
@@ -911,13 +934,6 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
     final enrolled = course['enrolled'] ?? course['is_enrolled'];
     final isFree = course['is_free'] == true;
 
-    
-    
-    
-    
-    
-    
-
     bool flagIsTrue(dynamic value) {
       if (value == null) return false;
       final s = value.toString().toLowerCase().trim();
@@ -930,7 +946,6 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
 
     // Free courses are effectively "purchased"
     if (isFree) {
-      
       return true;
     }
 
@@ -938,27 +953,21 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
 
     if (flagIsTrue(paidstatus)) {
       isPurchasedValue = true;
-      
     }
     if (!isPurchasedValue && flagIsTrue(paidStatus)) {
       isPurchasedValue = true;
-      
     }
     if (!isPurchasedValue && flagIsTrue(isPurchased)) {
       isPurchasedValue = true;
-      
     }
     if (!isPurchasedValue && flagIsTrue(purchaseStatus)) {
       isPurchasedValue = true;
-      
     }
     if (!isPurchasedValue && flagIsTrue(paymentStatus)) {
       isPurchasedValue = true;
-      
     }
     if (!isPurchasedValue && flagIsTrue(enrolled)) {
       isPurchasedValue = true;
-      
     }
 
     // Some APIs may simply mark purchased courses as "active"
@@ -970,13 +979,10 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
           s == 'completed' ||
           s == 'success') {
         isPurchasedValue = true;
-        
       }
     }
 
-    if (!isPurchasedValue) {
-      
-    }
+    if (!isPurchasedValue) {}
 
     return isPurchasedValue;
   }
@@ -1007,13 +1013,17 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
       );
     } else {
       // Show Buy Now or Start Lesson for unpurchased courses
-      final appConfigProvider = Provider.of<AppConfigProvider>(context, listen: false);
+      final appConfigProvider = Provider.of<AppConfigProvider>(
+        context,
+        listen: false,
+      );
       final currencySymbol = appConfigProvider.selectedCurrencySymbol;
-      
+
       final rawDiscountedPrice =
-          double.tryParse(course['discounted_price']?.toString() ?? '0') ??
-              0.0;
-      final double finalPrice = appConfigProvider.convertAmount(rawDiscountedPrice);
+          double.tryParse(course['discounted_price']?.toString() ?? '0') ?? 0.0;
+      final double finalPrice = appConfigProvider.convertAmount(
+        rawDiscountedPrice,
+      );
       final isFree = rawDiscountedPrice == 0 || rawDiscountedPrice == 0.0;
 
       return GestureDetector(
@@ -1032,37 +1042,38 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
             color: primaryColor,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: isFree 
-              ? const TranslatedText(
-                  'Start Lesson',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+          child:
+              isFree
+                  ? const TranslatedText(
+                    'Start Lesson',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  )
+                  : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const TranslatedText(
+                        'Buy Now',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        ' $currencySymbol ${finalPrice.toStringAsFixed(1)}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const TranslatedText(
-                      'Buy Now',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      ' $currencySymbol ${finalPrice.toStringAsFixed(1)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
         ),
       );
     }
@@ -1082,9 +1093,7 @@ class _OnlineCoursePageState extends State<OnlineCoursePage> {
 class MathBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final textPainter = TextPainter(
-      text: const TextSpan(text: ''),
-    );
+    final textPainter = TextPainter(text: const TextSpan(text: ''));
 
     // Draw various mathematical symbols
     final symbols = [
@@ -1138,10 +1147,11 @@ class MathBackgroundPainter extends CustomPainter {
     }
 
     // Draw some geometric shapes
-    final shapePaint = Paint()
-      ..color = Colors.grey[300]!
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+    final shapePaint =
+        Paint()
+          ..color = Colors.grey[300]!
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1;
 
     // Draw circles
     for (int i = 0; i < 5; i++) {
